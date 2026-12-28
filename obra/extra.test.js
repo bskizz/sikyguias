@@ -1,0 +1,6 @@
+const {chromium}=require('playwright'),cp=require('child_process'),fs=require('fs');(async()=>{const NS='demo-guias-default-rtdb';
+const R=b=>fetch('http://127.0.0.1:9000/.settings/rules.json?ns='+NS,{method:'PUT',headers:{Authorization:'Bearer owner'},body:b});
+await R('{"rules":{".read":false,".write":false}}');const s=cp.spawn('python3',['-m','http.server','8123','-d','/tmp/sp','--bind','127.0.0.1'],{stdio:'ignore'}),s2=cp.spawn('python3',['-m','http.server','8124','-d','/home/user/guias/sitio','--bind','127.0.0.1'],{stdio:'ignore'});await new Promise(r=>setTimeout(r,800));
+const b=await chromium.launch(),g=await b.newPage(),e=[];g.on('pageerror',x=>e.push(String(x)));await g.goto('http://127.0.0.1:8123/bloodborne/');await g.fill('#cl','clave-de-prueba-1');await g.click('#f-entra .bt');await g.waitForTimeout(1500);console.log('sin reglas:',await g.textContent('#cuenta'));
+await g.goto('http://127.0.0.1:8124/bloodborne/');await g.waitForTimeout(500);await g.click('#nx');console.log('sin config:',await g.isVisible('#cuenta'),await g.textContent('#gd'),await g.textContent('#pg .av b'));await g.goto('http://127.0.0.1:8124/');await g.waitForTimeout(400);await g.screenshot({path:'/tmp/ini.png'});await g.click('.g');console.log('portada',g.url(),e);
+await R(fs.readFileSync('/home/user/guias/sitio/reglas.json'));await b.close();s.kill();s2.kill()})();

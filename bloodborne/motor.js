@@ -21,12 +21,14 @@ const avisa=t=>{$('st').textContent=t;clearTimeout(avisa.t);avisa.t=setTimeout((
 const hojas=[...document.querySelectorAll('.hoja')],hoja=()=>hojas.find(h=>!h.hidden),abreHoja=e=>{const h=e?.closest('.hoja')||hojas[0];if(h===hoja())return false;for(const x of hojas)x.hidden=x!==h;$('hero').hidden=$('pg').hidden=h!==hojas[0];return true};
 const ve=e=>{const c=abreHoja(e);e?.scrollIntoView({behavior:c?'instant':'smooth'});menu()};
 const ir=id=>{const p=de(id);if(p&&(!ab.includes(p.e.id)||oc)){oc=false;if(!ab.includes(p.e.id))ab.push(p.e.id);guardar();pinta()}ve($(id))};
-// Saltos con vuelta: el punto de partida se guarda en el historial, así que sirven el botón y el «atrás» del navegador
-let para=()=>{};const nv=()=>history.state?.n||0,verVuelta=()=>{$('vu').hidden=!nv()};
-const salta=(b,f,h)=>{para();const f0=b.closest('#fijo'),e=f0?document.elementFromPoint(innerWidth/2,innerHeight*.4):b,c=e.closest('[id]')||$('hero'),k=f0||b===c?-1:[...c.querySelectorAll('a,button')].indexOf(b),p={i:c.id,k,t:(k<0?c:b).getBoundingClientRect().top,y:scrollY,oc,hj:hoja().id,m:!!f0};try{history.scrollRestoration='manual';history.replaceState({...history.state,p},'');history.pushState({n:nv()+1,h},'',h?'#'+h:'')}catch{}history.scrollRestoration='manual';f();verVuelta()};
+// Saltos con vuelta: cada sitio se guarda en el historial, así que sirven las flechas del menú y las del navegador. tope = hasta dónde se puede avanzar
+let para=()=>{};const nv=()=>history.state?.n||0,verVuelta=()=>{$('atras').disabled=!nv();$('alante').disabled=nv()>=tope};let tope=history.state?+sessionStorage[KEY+'-tope']||0:0;
+// Dónde está la persona ahora: el elemento que tiene delante y a qué altura
+const sitio=b=>{const f0=b.closest('#fijo'),e=f0?document.elementFromPoint(innerWidth/2,innerHeight*.4):b,c=e.closest('[id]')||$('hero'),k=f0||b===c?-1:[...c.querySelectorAll('a,button')].indexOf(b),p={i:c.id,k,t:(k<0?c:b).getBoundingClientRect().top,y:scrollY,oc,hj:hoja().id,m:!!f0};history.replaceState({...history.state,p},'')};
+const salta=(b,f,h)=>{para();try{history.scrollRestoration='manual';sitio(b);tope=nv()+1;sessionStorage[KEY+'-tope']=tope;history.pushState({n:nv()+1,h},'',h?'#'+h:'')}catch{}history.scrollRestoration='manual';f();verVuelta()};
 const vuelve=({state:s})=>{para();verVuelta();if(!s?.n)setTimeout(()=>{if(!nv())history.scrollRestoration='auto'},200);const p=s?.p;if(!p){const e=$(s?.h||'');if(e){abreHoja(e);e.scrollIntoView();menu()}else if(!s?.n&&hoja()!==hojas[0]){abreHoja(hojas[0]);scrollTo(0,0);menu()}return}
  abreHoja($(p.hj));menu();
- if(oc!==p.oc){oc=p.oc;guardar();pinta()}const c=$(p.i),e=c&&(p.k<0?c:c.querySelectorAll('a,button')[p.k]||c);if(!e)return scrollTo({top:p.y,behavior:'instant'});
+ if(oc!==p.oc){oc=p.oc;guardar();pinta()}const c=$(p.i);if(c?.hidden&&/^k-/.test(p.i))abre(p.i.slice(2),true);const e=c&&(p.k<0?c:c.querySelectorAll('a,button')[p.k]||c);if(!e?.getClientRects().length)return scrollTo({top:p.y,behavior:'instant'});
  const pon=()=>scrollBy({top:e.getBoundingClientRect().top-p.t,behavior:'instant'});// Las fotos que aún cargan mueven la página: se corrige durante un segundo, salvo que la persona ya esté moviéndose
  let vivo=true;const de0=document.documentElement.style,fin=para=()=>{vivo=false},gs=['wheel','touchstart','keydown','pointerdown'],t0=performance.now(),bucle=()=>{if(vivo&&e.isConnected&&performance.now()-t0<1000&&(performance.now()-t0<300||Math.abs(scrollY-yo_)<2||Math.abs(e.getBoundingClientRect().top-p.t)<2)){pon();yo_=scrollY;requestAnimationFrame(bucle)}else{gs.forEach(x=>removeEventListener(x,fin));de0.overflowAnchor=''}};de0.overflowAnchor='none';pon();let yo_=scrollY;gs.forEach(x=>addEventListener(x,fin,{passive:true}));requestAnimationFrame(bucle);
  if(p.m)return;e.focus({preventScroll:true});e.classList.add('vuelto');setTimeout(()=>e.classList.remove('vuelto'),1600)};
@@ -85,10 +87,10 @@ pinta();nube();verVuelta();if(nv())history.scrollRestoration='manual';
 addEventListener('popstate',vuelve);
 if(location.hash){const e=document.getElementById(location.hash.slice(1));if(e&&e.closest('.hoja')!==hojas[0]&&e.closest('.hoja'))abreHoja(e)}
 // El menú de arriba señala la sección que se está viendo
-const sec=[...document.querySelectorAll('nav a')].map(a=>[a,$(a.hash.slice(1))]);let tic=0,cual;const menu=()=>{tic=0;const l=innerHeight*.35,s=sec.filter(x=>x[1].offsetParent&&(x[1].closest('.hoja')!==hojas[0]||x[1].getBoundingClientRect().top<=l)).pop();if(s===cual)return;cual=s;for(const[a]of sec)a.removeAttribute('aria-current');if(s){s[0].setAttribute('aria-current','true');const c=s[0].parentNode;c.scrollTo({left:s[0].offsetLeft-(c.clientWidth-s[0].offsetWidth)/2,behavior:'instant'})}};
+const sec=[...document.querySelectorAll('nav a')].map(a=>[a,$(a.hash.slice(1))]);let tic=0,cual;const menu=()=>{tic=0;const l=innerHeight*.35,s=sec.filter(x=>x[1].offsetParent&&(x[1].closest('.hoja')!==hojas[0]||x[1].getBoundingClientRect().top<=l)).pop();if(s===cual)return;cual=s;for(const[a]of sec)a.removeAttribute('aria-current');if(s){s[0].setAttribute('aria-current','true');const c=s[0].parentNode;c.scrollTo({left:s[0].offsetLeft-(c.clientWidth-s[0].offsetWidth)/2,behavior:'instant'})}else document.querySelector('nav .in').scrollTo({left:0,behavior:'instant'})};
 addEventListener('scroll',()=>{if(!tic)tic=requestAnimationFrame(menu)},{passive:true});menu();
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fo],[data-q],[data-ir],[data-e],[data-et],[data-sg],[data-j],[data-vu],[data-cf],[data-nv],nav a,#oc');if(!b)return;const d=b.dataset;
- if(d.vu){if(d.vu==='1')history.back();else{history.replaceState({h:history.state?.h},'');verVuelta()}}
+ if(d.vu){try{sitio(b)}catch{}history.go(+d.vu)}
  else if(b.matches('nav a,[data-nv]')){ev.preventDefault();const s=$(b.hash.slice(1));if(s)salta(b,()=>ve(s),s.id)}
  else if('j' in d){if(b.closest('#ver2'))salta(b,()=>ve($('donde')),'donde');vis=d.j||null;abiertos.clear();const n=sig();if(n&&!ab.includes(n.e.id))ab.push(n.e.id);pinta();avisa(vis?'Estás mirando la partida de '+de2(vis):'Estás en tu partida')}
  else if(d.cf){cf=d.cf;$('comp').innerHTML=compara();$('cf-'+cf).focus({preventScroll:true})}
