@@ -17,11 +17,15 @@ const orden=()=>{const p=PUNTOS[punto()],x=s=>ETAPAS.indexOf(s.e),d=ETAPAS.findI
 const sig=()=>orden().find(s=>!hecho(s)),lleno=e=>e.s.every(hecho),TT=Object.keys(NT);
 if(!ab)ab=[sig()?.e.id||'e0'];
 const avisa=t=>{$('st').textContent=t;clearTimeout(avisa.t);avisa.t=setTimeout(()=>$('st').textContent='',4500)};
-const ir=id=>{const p=de(id);if(p&&(!ab.includes(p.e.id)||oc)){oc=false;if(!ab.includes(p.e.id))ab.push(p.e.id);guardar();pinta()}$(id)?.scrollIntoView({behavior:'smooth'})};
+// Hojas: la guía y lo que se ve aparte. Al abrir una, las demás se esconden
+const hojas=[...document.querySelectorAll('.hoja')],hoja=()=>hojas.find(h=>!h.hidden),abreHoja=e=>{const h=e?.closest('.hoja')||hojas[0];if(h===hoja())return false;for(const x of hojas)x.hidden=x!==h;$('hero').hidden=$('pg').hidden=h!==hojas[0];return true};
+const ve=e=>{const c=abreHoja(e);e?.scrollIntoView({behavior:c?'instant':'smooth'});menu()};
+const ir=id=>{const p=de(id);if(p&&(!ab.includes(p.e.id)||oc)){oc=false;if(!ab.includes(p.e.id))ab.push(p.e.id);guardar();pinta()}ve($(id))};
 // Saltos con vuelta: el punto de partida se guarda en el historial, así que sirven el botón y el «atrás» del navegador
 let para=()=>{};const nv=()=>history.state?.n||0,verVuelta=()=>{$('vu').hidden=!nv()};
-const salta=(b,f,h)=>{para();const f0=b.closest('#fijo'),e=f0?document.elementFromPoint(innerWidth/2,innerHeight*.4):b,c=e.closest('[id]')||$('hero'),k=f0||b===c?-1:[...c.querySelectorAll('a,button')].indexOf(b),p={i:c.id,k,t:(k<0?c:b).getBoundingClientRect().top,y:scrollY,oc,m:!!f0};try{history.scrollRestoration='manual';history.replaceState({...history.state,p},'');history.pushState({n:nv()+1,h},'',h?'#'+h:'')}catch{}history.scrollRestoration='manual';f();verVuelta()};
-const vuelve=({state:s})=>{para();verVuelta();if(!s?.n)setTimeout(()=>{if(!nv())history.scrollRestoration='auto'},200);const p=s?.p;if(!p){if(s?.h)$(s.h)?.scrollIntoView();return}
+const salta=(b,f,h)=>{para();const f0=b.closest('#fijo'),e=f0?document.elementFromPoint(innerWidth/2,innerHeight*.4):b,c=e.closest('[id]')||$('hero'),k=f0||b===c?-1:[...c.querySelectorAll('a,button')].indexOf(b),p={i:c.id,k,t:(k<0?c:b).getBoundingClientRect().top,y:scrollY,oc,hj:hoja().id,m:!!f0};try{history.scrollRestoration='manual';history.replaceState({...history.state,p},'');history.pushState({n:nv()+1,h},'',h?'#'+h:'')}catch{}history.scrollRestoration='manual';f();verVuelta()};
+const vuelve=({state:s})=>{para();verVuelta();if(!s?.n)setTimeout(()=>{if(!nv())history.scrollRestoration='auto'},200);const p=s?.p;if(!p){const e=$(s?.h||'');if(e){abreHoja(e);e.scrollIntoView();menu()}else if(!s?.n&&hoja()!==hojas[0]){abreHoja(hojas[0]);scrollTo(0,0);menu()}return}
+ abreHoja($(p.hj));menu();
  if(oc!==p.oc){oc=p.oc;guardar();pinta()}const c=$(p.i),e=c&&(p.k<0?c:c.querySelectorAll('a,button')[p.k]||c);if(!e)return scrollTo({top:p.y,behavior:'instant'});
  const pon=()=>scrollBy({top:e.getBoundingClientRect().top-p.t,behavior:'instant'});// Las fotos que aún cargan mueven la página: se corrige durante un segundo, salvo que la persona ya esté moviéndose
  let vivo=true;const de0=document.documentElement.style,fin=para=()=>{vivo=false},gs=['wheel','touchstart','keydown','pointerdown'],t0=performance.now(),bucle=()=>{if(vivo&&e.isConnected&&performance.now()-t0<1000&&(performance.now()-t0<300||Math.abs(scrollY-yo_)<2||Math.abs(e.getBoundingClientRect().top-p.t)<2)){pon();yo_=scrollY;requestAnimationFrame(bucle)}else{gs.forEach(x=>removeEventListener(x,fin));de0.overflowAnchor=''}};de0.overflowAnchor='none';pon();let yo_=scrollY;gs.forEach(x=>addEventListener(x,fin,{passive:true}));requestAnimationFrame(bucle);
@@ -65,17 +69,18 @@ $('fu').innerHTML=FUENTES.map(f=>`<li><a href="${f[1]}" target="_blank" rel="noo
 $('tuyos').open=!TT.some(k=>ok('t-'+k));
 pinta();nube();verVuelta();if(nv())history.scrollRestoration='manual';
 addEventListener('popstate',vuelve);
+if(location.hash){const e=document.getElementById(location.hash.slice(1));if(e&&e.closest('.hoja')!==hojas[0]&&e.closest('.hoja'))abreHoja(e)}
 // El menú de arriba señala la sección que se está viendo
-const sec=[...document.querySelectorAll('nav a')].map(a=>[a,$(a.hash.slice(1))]);let tic=0,cual;const menu=()=>{tic=0;const l=innerHeight*.35,s=sec.filter(x=>x[1].getBoundingClientRect().top<=l).pop();if(s===cual)return;cual=s;for(const[a]of sec)a.removeAttribute('aria-current');if(s){s[0].setAttribute('aria-current','true');const c=s[0].parentNode;c.scrollTo({left:s[0].offsetLeft-(c.clientWidth-s[0].offsetWidth)/2,behavior:'instant'})}};
+const sec=[...document.querySelectorAll('nav a')].map(a=>[a,$(a.hash.slice(1))]);let tic=0,cual;const menu=()=>{tic=0;const l=innerHeight*.35,s=sec.filter(x=>x[1].offsetParent&&(x[1].closest('.hoja')!==hojas[0]||x[1].getBoundingClientRect().top<=l)).pop();if(s===cual)return;cual=s;for(const[a]of sec)a.removeAttribute('aria-current');if(s){s[0].setAttribute('aria-current','true');const c=s[0].parentNode;c.scrollTo({left:s[0].offsetLeft-(c.clientWidth-s[0].offsetWidth)/2,behavior:'instant'})}};
 addEventListener('scroll',()=>{if(!tic)tic=requestAnimationFrame(menu)},{passive:true});menu();
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fo],[data-q],[data-ir],[data-e],[data-et],[data-sg],[data-j],[data-vu],nav a,#oc');if(!b)return;const d=b.dataset;
  if(d.vu){if(d.vu==='1')history.back();else{history.replaceState({h:history.state?.h},'');verVuelta()}}
- else if(b.matches('nav a')){ev.preventDefault();const s=$(b.hash.slice(1));if(s)salta(b,()=>s.scrollIntoView({behavior:'smooth'}),s.id)}
- else if('j' in d){vis=d.j||null;abiertos.clear();const n=sig();if(n&&!ab.includes(n.e.id))ab.push(n.e.id);pinta();avisa(vis?'Estás mirando la partida de '+de2(vis):'Estás en tu partida')}
+ else if(b.matches('nav a')){ev.preventDefault();const s=$(b.hash.slice(1));if(s)salta(b,()=>ve(s),s.id)}
+ else if('j' in d){if(b.closest('#ver2'))salta(b,()=>ve($('donde')),'donde');vis=d.j||null;abiertos.clear();const n=sig();if(n&&!ab.includes(n.e.id))ab.push(n.e.id);pinta();avisa(vis?'Estás mirando la partida de '+de2(vis):'Estás en tu partida')}
  else if(d.fo){$('ver').innerHTML=`<img src="img/${d.fo}.webp" alt=""><p>${FOTO[d.fo]}</p><button class="bt" autofocus>Cerrar</button>`;$('ver').showModal()}
  else if(d.q)abre(d.q,b.getAttribute('aria-expanded')!=='true');
  else if(d.ir){ev.preventDefault();salta(b,()=>{ir(d.ir);if(d.ab&&$('q-'+d.ab)){abre(d.ab,true);$('q-'+d.ab).focus({preventScroll:true})}},d.ir)}
- else if(d.et){ev.preventDefault();salta(b,()=>{if(!ab.includes(d.et)){ab.push(d.et);guardar();pinta()}$('e-'+d.et).scrollIntoView({behavior:'smooth'})},'e-'+d.et)}
+ else if(d.et){ev.preventDefault();salta(b,()=>{if(!ab.includes(d.et)){ab.push(d.et);guardar();pinta()}ve($('e-'+d.et))},'e-'+d.et)}
  else if(d.sg){ev.preventDefault();const n=sig();salta(b,()=>n?ir(n.id):$('hero').scrollIntoView(),n?.id||'hero')}
  else if(b.id==='oc'){oc=!oc;guardar();pinta()}
  else if(d.e){ab=ab.includes(d.e)?ab.filter(x=>x!==d.e):[...ab,d.e];guardar();pinta();$('b-'+d.e).focus({preventScroll:true})}});

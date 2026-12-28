@@ -1,5 +1,5 @@
 #cuenta{border-left:3px solid var(--ice);background:var(--pan);padding:20px 24px 24px;margin-top:clamp(28px,4vw,48px)}
-#cuenta.quieta{border:0;background:none;padding:0;margin:0 0 26px}
+#cuenta-menu #cuenta{border:0;background:none;padding:0;margin:0}
 #cuenta h2,#traer h2{font-size:clamp(30px,4vw,40px)}
 .campo{font-weight:700;display:block;margin:10px 0 4px;padding:0}
 #cuenta .fila input{flex:0 1 340px;min-height:48px;padding:6px 14px;border:2px solid #6f8486;border-radius:4px;background:#070b0c}
@@ -9,3 +9,10 @@
 .err,.sin{color:var(--amb)}
 #traer{background:var(--pan);color:var(--ink);border:2px solid var(--line);border-radius:6px;padding:24px 28px;max-width:min(560px,92vw)}#traer::backdrop{background:#070b0ccc}#traer .fila{margin-top:18px}
 .olvido{border:0;background:none;padding:0;min-height:44px;margin-top:6px;color:var(--luna);text-decoration:underline;text-underline-offset:3px}
+
+#mi{flex:none;display:flex;align-items:center}
+#yo{display:flex;align-items:center;gap:9px;min-height:44px;border:2px solid var(--line);border-radius:4px;background:var(--pan);padding:4px 14px;font-weight:700;max-width:220px}#yo:hover,#yo[aria-expanded=true]{border-color:var(--luna)}
+#yo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#yo::after{content:"";flex:none;width:8px;height:8px;border:solid var(--luna);border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}#yo[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}#yo.corte{border-color:var(--amb)}
+#cuenta-menu{position:absolute;top:100%;right:max(5vw,16px,calc((100vw - 1160px)/2));z-index:2;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow:auto;background:var(--pan);border:2px solid var(--line);border-top:0;border-radius:0 0 6px 6px;padding:18px 20px 20px}
+#cuenta-menu .quieta .fila{flex-direction:column;align-items:stretch}#cuenta-menu .quieta .bt{text-align:left}#cuenta-menu .soy{margin-top:0}#cuenta-menu h2{font-size:30px}
+@media(max-width:560px){#yo{max-width:104px;padding:4px 10px}}

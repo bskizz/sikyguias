@@ -34,6 +34,8 @@ const motivo = e => ({
   'auth/operation-not-allowed': 'Falta activar «Correo electrónico/contraseña» en Firebase.', 'auth/configuration-not-found': 'Falta activar Authentication en Firebase.', 'auth/weak-password': 'La contraseña nueva es demasiado corta.'
 }[e?.code] || 'No ha funcionado (' + (e?.code || e?.message || 'sin detalle') + ').');
 
+// El menú del apodo: se cierra al pulsar fuera, con Escape o al terminar un cambio
+const menu = v => {const m = $('cuenta-menu'), b = $('yo'); if (!m || m.hidden === !v) return; m.hidden = !v; b.setAttribute('aria-expanded', v); if (!v && editando) {editando = ''; pinta()}};
 function pinta() {
   const c = $('cuenta'); if (!c) return;
   c.hidden = !cfg; if (!cfg) return;
@@ -46,9 +48,11 @@ function pinta() {
   else if (!nombres[yo]?.nombre || editando === 'nombre') c.innerHTML = `<form id="f-nombre"><h2>¿Cómo te llamas aquí?</h2><p>Es el nombre que verá tu compañero. Un apodo vale.</p><label class="campo" for="ap">Apodo</label><div class="fila"><input id="ap" name="n" maxlength="24" autocomplete="off" required value="${esc(nombres[yo]?.nombre || '')}"><button class="bt">Guardar</button></div>${err}</form>`;
   else if (editando === 'clave') c.innerHTML = `<form id="f-clave"><h2>Cambiar mi contraseña</h2><input class="oculto" type="text" autocomplete="username" value="${esc(auth.currentUser?.email || '')}" tabindex="-1" aria-hidden="true" readonly><label class="campo" for="c1">La de ahora</label><div class="fila"><input id="c1" name="a" type="password" autocomplete="current-password" required></div><label class="campo" for="c2">La nueva, de 12 caracteres o más</label><div class="fila"><input id="c2" name="b" type="password" minlength="12" autocomplete="new-password" required><button class="bt">Cambiar</button><button class="bt" type="button" data-cu="nada">Cancelar</button></div>${err}</form>`;
   else c.innerHTML = `<p class="soy">Has entrado como <b>${esc(nombres[yo].nombre)}</b>${conectado === false ? '. <span class="sin">Sin conexión: lo que marques se guarda aquí y se envía al volver.</span>' : ''}</p><div class="fila"><button class="bt" data-cu="nombre">Cambiar apodo</button><button class="bt" data-cu="clave">Cambiar contraseña</button><button class="bt" data-cu="salir">Salir</button></div>${err}`;
-  // Lo que ya funciona se queda abajo, junto a «Jugando a dos»; arriba solo lo que pide algo
+  // Lo que ya funciona va en el menú del apodo, en la barra fija; arriba de la página solo lo que pide algo
   const abajo = yo && !fallo && datos && nombres[yo]?.nombre; c.classList.toggle('quieta', !!abajo && !editando);
-  (abajo ? $('cuenta-abajo') : $('cuenta-arriba')).append(c);
+  (abajo ? $('cuenta-menu') : $('cuenta-arriba')).append(c);
+  const b = $('yo'); b.hidden = !abajo; if (!abajo) menu(false);
+  else {b.innerHTML = `<span>${esc(nombres[yo].nombre)}</span>`; b.classList.toggle('corte', conectado === false); b.setAttribute('aria-label', 'Tu cuenta: ' + nombres[yo].nombre + (conectado === false ? ', sin conexión' : ''))}
 }
 
 // Traer casillas de la guía anterior: #traer=a,b,c. La lista va detrás de la almohadilla, así que no llega a ningún servidor
@@ -95,13 +99,16 @@ document.addEventListener('submit', async e => {
   const v = Object.fromEntries(new FormData(f)), bo = f.querySelector('.bt'); bo.disabled = true; aviso = '';
   try {
     if (f.id === 'f-entra') await signInWithEmailAndPassword(auth, v.u.trim(), v.p);
-    if (f.id === 'f-nombre') {const n = v.n.trim(); if (!n) throw {message: 'escribe un apodo'}; await set(ref(bd, `jugadores/${yo}/nombre`), n); nombres = {...nombres, [yo]: {nombre: n}}; editando = ''; pinta(); ofrece()}
-    if (f.id === 'f-clave') {await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, v.a)); await updatePassword(auth.currentUser, v.b); editando = ''; pinta(); $('st').textContent = 'Contraseña cambiada'; setTimeout(() => $('st').textContent = '', 4500)}
+    if (f.id === 'f-nombre') {const n = v.n.trim(); if (!n) throw {message: 'escribe un apodo'}; await set(ref(bd, `jugadores/${yo}/nombre`), n); nombres = {...nombres, [yo]: {nombre: n}}; editando = ''; pinta(); menu(false); ofrece()}
+    if (f.id === 'f-clave') {await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, v.a)); await updatePassword(auth.currentUser, v.b); editando = ''; pinta(); menu(false); $('st').textContent = 'Contraseña cambiada'; setTimeout(() => $('st').textContent = '', 4500)}
   } catch (x) {
     aviso = motivo(x); bo.disabled = false; f.querySelector('.err')?.remove(); f.insertAdjacentHTML('beforeend', `<p class="err" role="alert">${esc(aviso)}</p>`); aviso = '';
   }
 });
+document.addEventListener('keydown', e => {if (e.key === 'Escape' && !$('cuenta-menu').hidden) {menu(false); $('yo').focus()}});
+document.addEventListener('pointerdown', e => {if (!e.target.closest?.('#cuenta-menu,#yo')) menu(false)});
 document.addEventListener('click', async e => {
+  if (e.target.closest?.('#yo')) return menu($('cuenta-menu').hidden);
   const q = e.target.closest?.('[data-cu]')?.dataset.cu; if (!q) return;
   if (q === 'olvido') {
     const u = $('co').value.trim(), f = $('f-entra'); f.querySelector('.err')?.remove(); let t = 'Escribe arriba tu correo y vuelve a pulsar.';
