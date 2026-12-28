@@ -8,7 +8,7 @@ const DE = window.GUIAS_JUGADORES || {}, JUG = ['jugador1', 'jugador2'], num = j
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const mem = {lee: k => {try {return localStorage.getItem(k)} catch {return null}}, pon: (k, v) => {try {v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)} catch {}}};
 
-let yo = null, datos = null, nombres = {}, auth, bd, conectado = null, fallo = '', editando = '', entrado = false, aviso = '', visto = false;
+let yo = null, datos = null, nombres = {}, auth, bd, conectado = null, fallo = '', editando = '', entrado = false, aviso = '', visto = false, hecho = false;
 const oyentes = [];
 let listo; const sesion = new Promise(r => listo = r);
 
@@ -47,16 +47,16 @@ function pinta() {
   else if (editando === 'clave') c.innerHTML = `<form id="f-clave"><h2>Cambiar mi contraseña</h2><input class="oculto" type="text" autocomplete="username" value="${esc(auth.currentUser?.email || '')}" tabindex="-1" aria-hidden="true" readonly><label class="campo" for="c1">La de ahora</label><div class="fila"><input id="c1" name="a" type="password" autocomplete="current-password" required></div><label class="campo" for="c2">La nueva, de 12 caracteres o más</label><div class="fila"><input id="c2" name="b" type="password" minlength="12" autocomplete="new-password" required><button class="bt">Cambiar</button><button class="bt" type="button" data-cu="nada">Cancelar</button></div>${err}</form>`;
   else c.innerHTML = `<p class="soy">Has entrado como <b>${esc(nombres[yo].nombre)}</b>${conectado === false ? '. <span class="sin">Sin conexión: lo que marques se guarda aquí y se envía al volver.</span>' : ''}</p><div class="fila"><button class="bt" data-cu="nombre">Cambiar apodo</button><button class="bt" data-cu="clave">Cambiar contraseña</button><button class="bt" data-cu="salir">Salir</button></div>${err}`;
   // Lo que ya funciona se queda abajo, junto a «Jugando a dos»; arriba solo lo que pide algo
-  const abajo = yo && !fallo && datos && nombres[yo]?.nombre && !editando; c.classList.toggle('quieta', !!abajo);
+  const abajo = yo && !fallo && datos && nombres[yo]?.nombre; c.classList.toggle('quieta', !!abajo && !editando);
   (abajo ? $('cuenta-abajo') : $('cuenta-arriba')).append(c);
 }
 
 // Traer casillas de la guía anterior: #traer=a,b,c. La lista va detrás de la almohadilla, así que no llega a ningún servidor
-const traer = () => {const m = location.hash.match(/^#traer=([\w,-]+)$/); return m ? [...new Set(m[1].split(','))].filter(k => window.CASILLAS.has(k)) : []};
+const INICIO = location.hash, traer = () => {const m = INICIO.match(/^#traer=([\w,-]+)$/); return m ? [...new Set(m[1].split(','))].filter(k => window.CASILLAS.has(k)) : []};
 function ofrece() {
-  const l = traer(), d = $('traer'); if (!d || !l.length) return;
+  const l = traer(), d = $('traer'); if (hecho || !d || !l.length) return;
   const nuevas = yo && datos ? l.filter(k => !datos[yo]?.checks?.[k]?.done) : l;
-  const fin = () => {history.replaceState(null, '', location.pathname + location.search); d.close()};
+  const fin = () => {hecho = true; if (location.hash.startsWith('#traer')) history.replaceState(history.state, '', location.pathname + location.search); d.close()};
   d.innerHTML = !yo ? `<h2>Tu progreso está listo para pasar</h2><p>Entra primero con tu jugador y te pregunto si quieres traer las ${l.length} casillas.</p><div class="fila"><button class="bt" autofocus data-t="cierra">Vale</button></div>`
     : nuevas.length ? `<h2>¿Traer tu progreso?</h2><p>Hay ${nuevas.length} casillas marcadas en la guía anterior que aquí no lo están. Se marcan en la partida de ${esc(nombres[yo]?.nombre || num(yo))}. No se desmarca nada.</p><div class="fila"><button class="bt" autofocus data-t="si">Traerlas</button><button class="bt" data-t="no">Ahora no</button></div>`
     : '<h2>Ya lo tienes todo</h2><p>Las casillas de la guía anterior ya están marcadas aquí.</p><div class="fila"><button class="bt" autofocus data-t="no">Vale</button></div>';
@@ -111,6 +111,6 @@ document.addEventListener('click', async e => {
     let p = 0; try {p = Object.keys(JSON.parse(mem.lee(CLAVE))?.pend || {}).length} catch {}
     if (p && e.target.dataset.seguro !== '1') {e.target.dataset.seguro = '1'; e.target.textContent = `Hay ${p} sin enviar. ¿Salir igual?`; return}
     mem.pon(CLAVE, null); await signOut(auth);
-  } else {editando = q === 'nada' ? '' : q; pinta(); $('cuenta').scrollIntoView({block: 'center'}); $('cuenta').querySelector('input:not(.oculto)')?.focus({preventScroll: true})}
+  } else {editando = q === 'nada' ? '' : q; pinta(); $('cuenta').scrollIntoView({block: 'nearest'}); $('cuenta').querySelector('input:not(.oculto)')?.focus({preventScroll: true})}
 });
 pinta();

@@ -18,6 +18,14 @@ const sig=()=>orden().find(s=>!hecho(s)),lleno=e=>e.s.every(hecho),TT=Object.key
 if(!ab)ab=[sig()?.e.id||'e0'];
 const avisa=t=>{$('st').textContent=t;clearTimeout(avisa.t);avisa.t=setTimeout(()=>$('st').textContent='',4500)};
 const ir=id=>{const p=de(id);if(p&&(!ab.includes(p.e.id)||oc)){oc=false;if(!ab.includes(p.e.id))ab.push(p.e.id);guardar();pinta()}$(id)?.scrollIntoView({behavior:'smooth'})};
+// Saltos con vuelta: el punto de partida se guarda en el historial, así que sirven el botón y el «atrás» del navegador
+let para=()=>{};const nv=()=>history.state?.n||0,verVuelta=()=>{$('vu').hidden=!nv()};
+const salta=(b,f,h)=>{para();const f0=b.closest('#fijo'),e=f0?document.elementFromPoint(innerWidth/2,innerHeight*.4):b,c=e.closest('[id]')||$('hero'),k=f0||b===c?-1:[...c.querySelectorAll('a,button')].indexOf(b),p={i:c.id,k,t:(k<0?c:b).getBoundingClientRect().top,y:scrollY,oc,m:!!f0};try{history.scrollRestoration='manual';history.replaceState({...history.state,p},'');history.pushState({n:nv()+1,h},'',h?'#'+h:'')}catch{}history.scrollRestoration='manual';f();verVuelta()};
+const vuelve=({state:s})=>{para();verVuelta();if(!s?.n)setTimeout(()=>{if(!nv())history.scrollRestoration='auto'},200);const p=s?.p;if(!p){if(s?.h)$(s.h)?.scrollIntoView();return}
+ if(oc!==p.oc){oc=p.oc;guardar();pinta()}const c=$(p.i),e=c&&(p.k<0?c:c.querySelectorAll('a,button')[p.k]||c);if(!e)return scrollTo({top:p.y,behavior:'instant'});
+ const pon=()=>scrollBy({top:e.getBoundingClientRect().top-p.t,behavior:'instant'});// Las fotos que aún cargan mueven la página: se corrige durante un segundo, salvo que la persona ya esté moviéndose
+ let vivo=true;const de0=document.documentElement.style,fin=para=()=>{vivo=false},gs=['wheel','touchstart','keydown','pointerdown'],t0=performance.now(),bucle=()=>{if(vivo&&e.isConnected&&performance.now()-t0<1000&&(performance.now()-t0<300||Math.abs(scrollY-yo_)<2||Math.abs(e.getBoundingClientRect().top-p.t)<2)){pon();yo_=scrollY;requestAnimationFrame(bucle)}else{gs.forEach(x=>removeEventListener(x,fin));de0.overflowAnchor=''}};de0.overflowAnchor='none';pon();let yo_=scrollY;gs.forEach(x=>addEventListener(x,fin,{passive:true}));requestAnimationFrame(bucle);
+ if(p.m)return;e.focus({preventScroll:true});e.classList.add('vuelto');setTimeout(()=>e.classList.remove('vuelto'),1600)};
 const barra=([h,t])=>`<span class="ba"><i style="width:${t?h/t*100:0}%"></i></span>`;
 const CU={ya:'Hazlo aquí',libre:'Puede esperar'},CAMPOS=[['q','Qué es'],['o','Dónde'],['h','Cómo'],['l','Está hecho cuando'],['f','Si falla']];
 const como=([id,t,k])=>{if(!CAMPOS.some(c=>k[c[0]])&&!k.v&&!FI[id])return '';const o=abiertos.has(id),n=k.t?'Si no salta':'Cómo se hace';return `<button class="cb" id="q-${id}" data-q="${id}" aria-expanded="${o}" aria-controls="k-${id}" aria-label="${n}: ${esc(pl(t))}">${k.t?n:'Cómo<span class="lg">&nbsp;se hace</span>'}</button><div class="co" id="k-${id}" ${o?'':'hidden'}>${FI[id]?`<div class="ci">${foto('i-'+id,FI[id])}<small>${FOTO[FI[id]]}</small></div>`:''}${CAMPOS.filter(c=>k[c[0]]).map(([c,l])=>`<div><b>${c==='f'&&k.t?'Prueba esto':l}</b><div>${/^<(ol|ul)/.test(k[c])?tx(k[c]):`<p>${tx(k[c])}</p>`}</div></div>`).join('')}${k.v?`<div><b>Vídeo</b><div><p><a href="https://www.youtube.com/watch?v=${k.v[1]}" target="_blank" rel="noopener">${k.v[0]}</a> (YouTube, en inglés)</p></div></div>`:''}</div>`};
@@ -38,8 +46,8 @@ function cab(){const n=sig(),T=cta(pasos),q=TT.filter(k=>ok('t-'+k)).length;
  document.querySelector('#pg .av').innerHTML=`<b>${T[0]} de ${T[1]} casillas</b>${barra(T)}<em>${q} de ${TT.length} trofeos</em>`;
  $('col').innerHTML=[['Armas',ARMAS,'arm','Para «Esencia de cazador». Ten las 26 a la vez.'],['Herramientas de cazador',HERR,'her','Para «Oficio de cazador». Ninguna se pierde: puedes volver a por cualquiera.'],['Cordones umbilicales',CORD,'her','Para «Inicio de la infancia». Bastan tres de los cuatro.']].map(([t,L,c,x])=>{const h=L.filter(l=>ok(l[0])).length;return `<div class="gr"><h3>${t}</h3><p><b>${h} de ${L.length}</b> · ${x}</p>${barra([h,L.length])}${lista(L,c)}</div>`}).join('');donde();duo()}
 // Las dos partidas, arriba y en «Jugando a dos»
-function duo(){const L=Object.keys(otros);$('jug').hidden=!L.length;$('jug').innerHTML=`<div class="in">${[null,...L].map(i=>`<button data-j="${i||''}" aria-pressed="${vis===i}">${i?'Partida de '+esc(de2(i)):'Mi partida'}</button>`).join('')}${vis?`<em>Solo puedes mirar. Sus casillas las marca ${esc(de2(vis))}.</em>`:''}</div>`;
- $('ver2').innerHTML=L.length?[[null,'Tú',ch],...L.map(i=>[i,de2(i),otros[i].ch])].map(([i,n,m])=>con(m,()=>{const T=cta(pasos),q=TT.filter(k=>ok('t-'+k)).length;return `<div><h3>${esc(n)}</h3><p>${q?(i?'Va':'Vas')+' por '+PUNTOS[punto()].n:'Aún sin trofeos marcados'}</p><p><b>${q} de ${TT.length} trofeos</b> · ${T[0]} de ${T[1]} casillas</p>${barra(T)}</div>`})).join(''):'<p>Cuando la otra persona marque su primera casilla, su partida aparecerá aquí y arriba del todo.</p>'}
+function duo(){const L=Object.keys(otros);$('jug').hidden=!L.length;$('jug').innerHTML=`<div class="in">${[null,...L].map(i=>`<button data-j="${i||''}" aria-pressed="${vis===i}">${i?'Partida de '+esc(de2(i)):'Mi partida'}</button>`).join('')}</div>`;$('mv').hidden=!vis;$('mv').innerHTML=vis?`<div class="in"><span>Miras la partida de <b>${esc(de2(vis))}</b></span><button data-j="">Volver a la mía</button></div>`:'';
+ $('ver2').innerHTML=L.length?[[null,'Tú',ch],...L.map(i=>[i,de2(i),otros[i].ch])].map(([i,n,m])=>con(m,()=>{const T=cta(pasos),q=TT.filter(k=>ok('t-'+k)).length;return `<div><h3>${esc(n)}</h3><p>${q?(i?'Va':'Vas')+' por '+PUNTOS[punto()].n:'Aún sin trofeos marcados'}</p><p><b>${q} de ${TT.length} trofeos</b> · ${T[0]} de ${T[1]} casillas</p>${barra(T)}${i&&vis!==i?`<p><button class="bt" data-j="${i}">Ver su partida</button></p>`:''}</div>`})).join(''):'<p>Cuando la otra persona marque su primera casilla, su partida aparecerá aquí y arriba del todo.</p>'}
 function pinta(){document.body.classList.toggle('mira',!!vis);cab();$('oc').setAttribute('aria-pressed',oc);$('oc').textContent=oc?'Enseñar lo hecho':'Ocultar lo hecho';
  $('ets').innerHTML=ETAPAS.map((e,i)=>{const o=ab.includes(e.id),c=cta(e.s),v=e.s.filter(s=>!oc||!hecho(s)||s.id===ult);return `<div class="et" id="e-${e.id}"><button class="ban" data-e="${e.id}" id="b-${e.id}" aria-expanded="${o}"><img src="img/${e.img}.webp" alt="" ${i>1?'loading="lazy"':''}><span><strong>${e.n}</strong><em>${e.sub}</em><em class="ct"><b>${lleno(e)?'Etapa completa':`${c[0]} de ${c[1]} casillas`}</b><i class="fl"></i></em></span></button>${o?`<div class="cu"><p class="ent">${tx(e.w)}</p>${v.map(paso).join('')||'<p>Todo lo de esta etapa está hecho.</p>'}</div>`:''}</div>`}).join('')}
 // Guarda en el navegador al momento y manda a la nube lo pendiente, de una en una
@@ -55,14 +63,20 @@ function tras(s,el,antes,mueve){const h=hecho(s),ya=!antes&&h,y=el.getBoundingCl
 const abre=(id,v)=>{abiertos[v?'add':'delete'](id);$('q-'+id)?.setAttribute('aria-expanded',v);if($('k-'+id))$('k-'+id).hidden=!v};
 $('fu').innerHTML=FUENTES.map(f=>`<li><a href="${f[1]}" target="_blank" rel="noopener">${f[0]}</a><small>${f[2]}</small></li>`).join('');
 $('tuyos').open=!TT.some(k=>ok('t-'+k));
-pinta();nube();
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fo],[data-q],[data-ir],[data-e],[data-et],[data-sg],[data-j],#oc');if(!b)return;const d=b.dataset;
- if('j' in d){vis=d.j||null;abiertos.clear();const n=sig();if(n&&!ab.includes(n.e.id))ab.push(n.e.id);pinta();avisa(vis?'Estás mirando la partida de '+de2(vis):'Estás en tu partida')}
+pinta();nube();verVuelta();if(nv())history.scrollRestoration='manual';
+addEventListener('popstate',vuelve);
+// El menú de arriba señala la sección que se está viendo
+const sec=[...document.querySelectorAll('nav a')].map(a=>[a,$(a.hash.slice(1))]);let tic=0,cual;const menu=()=>{tic=0;const l=innerHeight*.35,s=sec.filter(x=>x[1].getBoundingClientRect().top<=l).pop();if(s===cual)return;cual=s;for(const[a]of sec)a.removeAttribute('aria-current');if(s){s[0].setAttribute('aria-current','true');const c=s[0].parentNode;c.scrollTo({left:s[0].offsetLeft-(c.clientWidth-s[0].offsetWidth)/2,behavior:'instant'})}};
+addEventListener('scroll',()=>{if(!tic)tic=requestAnimationFrame(menu)},{passive:true});menu();
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fo],[data-q],[data-ir],[data-e],[data-et],[data-sg],[data-j],[data-vu],nav a,#oc');if(!b)return;const d=b.dataset;
+ if(d.vu){if(d.vu==='1')history.back();else{history.replaceState({h:history.state?.h},'');verVuelta()}}
+ else if(b.matches('nav a')){ev.preventDefault();const s=$(b.hash.slice(1));if(s)salta(b,()=>s.scrollIntoView({behavior:'smooth'}),s.id)}
+ else if('j' in d){vis=d.j||null;abiertos.clear();const n=sig();if(n&&!ab.includes(n.e.id))ab.push(n.e.id);pinta();avisa(vis?'Estás mirando la partida de '+de2(vis):'Estás en tu partida')}
  else if(d.fo){$('ver').innerHTML=`<img src="img/${d.fo}.webp" alt=""><p>${FOTO[d.fo]}</p><button class="bt" autofocus>Cerrar</button>`;$('ver').showModal()}
  else if(d.q)abre(d.q,b.getAttribute('aria-expanded')!=='true');
- else if(d.ir){ev.preventDefault();ir(d.ir);if(d.ab&&$('q-'+d.ab)){abre(d.ab,true);$('q-'+d.ab).focus({preventScroll:true})}}
- else if(d.et){ev.preventDefault();if(!ab.includes(d.et)){ab.push(d.et);guardar();pinta()}$('e-'+d.et).scrollIntoView({behavior:'smooth'})}
- else if(d.sg){ev.preventDefault();const n=sig();n?ir(n.id):$('hero').scrollIntoView()}
+ else if(d.ir){ev.preventDefault();salta(b,()=>{ir(d.ir);if(d.ab&&$('q-'+d.ab)){abre(d.ab,true);$('q-'+d.ab).focus({preventScroll:true})}},d.ir)}
+ else if(d.et){ev.preventDefault();salta(b,()=>{if(!ab.includes(d.et)){ab.push(d.et);guardar();pinta()}$('e-'+d.et).scrollIntoView({behavior:'smooth'})},'e-'+d.et)}
+ else if(d.sg){ev.preventDefault();const n=sig();salta(b,()=>n?ir(n.id):$('hero').scrollIntoView(),n?.id||'hero')}
  else if(b.id==='oc'){oc=!oc;guardar();pinta()}
  else if(d.e){ab=ab.includes(d.e)?ab.filter(x=>x!==d.e):[...ab,d.e];guardar();pinta();$('b-'+d.e).focus({preventScroll:true})}});
 document.addEventListener('change',async ev=>{const t=ev.target,d=t.dataset;
