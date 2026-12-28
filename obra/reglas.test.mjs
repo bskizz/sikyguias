@@ -5,8 +5,9 @@ const J=o=>({method:'POST',headers:{'content-type':'application/json'},body:JSON
 await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-guias/accounts',{method:'DELETE'});
 let r=await fetch(D+'.settings/rules.json?ns='+NS,{method:'PUT',headers:{Authorization:'Bearer owner'},body:fs.readFileSync('../reglas.json')});t('reglas válidas',r.ok||console.log(await r.text()));
 await fetch(D+'.json?ns='+NS,{method:'DELETE',headers:{Authorization:'Bearer owner'}});
-const alta=async e=>(await(await fetch(A+'signUp?key=demo',J({email:e,password:'clave-de-prueba-1',returnSecureToken:true}))).json()).idToken;
-const u1=await alta('jugador1@example.com'),u2=await alta('jugador2@example.com'),ex=await alta('foo@example.com'),ex3=await alta('jugador3@example.com'),an=(await(await fetch(A+'signUp?key=demo',J({returnSecureToken:true}))).json()).idToken;
+const cfg=fs.readFileSync(new URL('../comun/config.js',import.meta.url),'utf8'),[A1,A2]=['jugador1','jugador2'].map(j=>cfg.match(new RegExp('(\\w+): "'+j+'"'))[1]);
+const alta=async(e,id)=>{await fetch(A.replace('/v1/accounts:','/v1/projects/demo-guias/accounts'),{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer owner'},body:JSON.stringify({localId:id,email:e,password:'clave-de-prueba-1'})});return(await(await fetch(A+'signInWithPassword?key=demo',J({email:e,password:'clave-de-prueba-1',returnSecureToken:true}))).json()).idToken};
+const u1=await alta('uno@example.org',A1),u2=await alta('dos@example.org',A2),ex=await alta('jugador1@example.com','jugador1'),ex3=await alta('jugador3@example.com','jugador3'),an=(await(await fetch(A+'signUp?key=demo',J({returnSecureToken:true}))).json()).idToken;t('sesiones',u1&&u2&&ex&&ex3&&an);
 const q=async(m,p,tk,b)=>(await fetch(D+p+'.json?ns='+NS+(tk?'&auth='+tk:''),{method:m,body:b===undefined?undefined:JSON.stringify(b)})).status;
 const V={done:true,at:1},G='guias/bloodborne/';
 t('propio',await q('PUT',G+'jugador1/checks/gem-1',u1,V)===200);t('propio 2',await q('PUT',G+'jugador2/checks/gem-1',u2,V)===200);

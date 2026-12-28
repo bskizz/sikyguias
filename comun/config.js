@@ -6,3 +6,8 @@ window.GUIAS_FIREBASE = {
   projectId: "sikyguias",
   appId: "1:288596263342:web:b7813cbea4d997ce90883f"
 };
+// Identificadores de los dos jugadores en ese proyecto. Son los mismos que usan las reglas.
+window.GUIAS_JUGADORES = {
+  CPpfrx8daYgKbVip8qimKvRx1xE2: "jugador1",
+  V8v2RKnhkxfhN87RRdIdEQ5uRun1: "jugador2"
+};

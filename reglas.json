@@ -1,18 +1,18 @@
 {
   "rules": {
     "jugadores": {
-      ".read": "auth != null && (auth.token.email === 'jugador1@example.com' || auth.token.email === 'jugador2@example.com')",
+      ".read": "auth != null && (auth.uid === 'CPpfrx8daYgKbVip8qimKvRx1xE2' || auth.uid === 'V8v2RKnhkxfhN87RRdIdEQ5uRun1')",
       "$j": {
-        ".write": "auth != null && ($j === 'jugador1' || $j === 'jugador2') && auth.token.email === $j + '@example.com'",
+        ".write": "auth != null && (($j === 'jugador1' && auth.uid === 'CPpfrx8daYgKbVip8qimKvRx1xE2') || ($j === 'jugador2' && auth.uid === 'V8v2RKnhkxfhN87RRdIdEQ5uRun1'))",
         "nombre": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24" },
         "$x": { ".validate": false }
       }
     },
     "guias": {
       "$g": {
-        ".read": "auth != null && (auth.token.email === 'jugador1@example.com' || auth.token.email === 'jugador2@example.com')",
+        ".read": "auth != null && (auth.uid === 'CPpfrx8daYgKbVip8qimKvRx1xE2' || auth.uid === 'V8v2RKnhkxfhN87RRdIdEQ5uRun1')",
         "$j": { "checks": { "$c": {
-          ".write": "auth != null && ($j === 'jugador1' || $j === 'jugador2') && auth.token.email === $j + '@example.com' && $g.length <= 40 && $c.length <= 40",
+          ".write": "auth != null && (($j === 'jugador1' && auth.uid === 'CPpfrx8daYgKbVip8qimKvRx1xE2') || ($j === 'jugador2' && auth.uid === 'V8v2RKnhkxfhN87RRdIdEQ5uRun1')) && $g.length <= 40 && $c.length <= 40",
           ".validate": "newData.hasChildren(['done', 'at'])",
           "done": { ".validate": "newData.isBoolean()" },
           "at": { ".validate": "newData.isNumber()" },
