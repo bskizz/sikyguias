@@ -13,7 +13,7 @@ const ETAPAS=[
  {id:'p-seg',t:'Pon a salvo lo que ya tienes',w:'ya',rx:'te cubre ante cualquier error',foto:'mens',alto:'No vendas ningún arma hasta que salte el trofeo Esencia de cazador, tampoco la inicial.',
   c:[['seg-3','Desactiva la carga automática de Bloodborne',{q:'Con PlayStation Plus, la consola sube sola tu última partida al cerrar el juego o en modo reposo. Si te equivocas en algo, la copia buena se cambia por la mala.',h:'<ol><li>'+NUBE+'.</li><li>«Carga automática».</li><li>Busca Bloodborne en la lista y desactívalo. Los demás juegos se quedan como están.</li></ol>',l:'Bloodborne sale desactivado en «Carga automática».',f:'Desde ahora la copia solo cambia cuando la subes tú. La guía te avisa en los momentos que importan. Cuando tengas el platino, vuelve a activarla.'}],
      ['seg-1','Sube tu partida actual a la nube',{q:'Bloodborne solo tiene guardado automático. Una copia es la única forma de volver atrás.',h:SUBIR,l:'En la pestaña de descargar sale Bloodborne con la fecha y la hora de ahora.',f:'Sin PlayStation Plus, vale un USB en FAT o exFAT: mismo menú, «Copiar a la unidad USB».'}],
-     ['seg-2','Marca en «¿Por dónde iba?» los trofeos que ya tengas',{h:'Está al principio de esta página. Al marcarlos, la guía te dice por dónde vas y qué comprobar.'}]]}]},
+     ['seg-2','Marca en «Trofeos», arriba en el menú, los que ya tengas',{h:'Está al principio de esta página. Al marcarlos, la guía te dice por dónde vas y qué comprobar.'}]]}]},
 
 {id:'e1',img:'hoguera',n:'Yharnam Central',sub:'El principio, al atardecer',w:'La primera zona. Aquí empieza la misión de Eileen, que es la que antes se rompe.',s:[
  {id:'y-ant',t:'La Antorcha',w:'ya',rx:'está de paso, y no se vende en la tienda',foto:'x-antorcha',
