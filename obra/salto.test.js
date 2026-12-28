@@ -30,6 +30,7 @@ http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u.endsWith('/'))u+='index
   await g.evaluate(()=>document.querySelector('#coleccion').scrollIntoView());await esp(500);await g.locator('#g-w-garra').scrollIntoViewIfNeeded();await esp(300);const c0=await top('#g-w-garra');await g.check('#g-w-garra');t(T('colección marca'),await g.evaluate(()=>!!JSON.parse(localStorage['bloodborne-platino']).ch['w-garra'])&&cerca(await top('#g-w-garra'),c0)&&(await g.textContent('.it:has(#g-w-garra) small'))==='Lo tienes');if(w!==700)await g.screenshot({path:`/tmp/v-${w}-col.png`});
   await g.click('#col a[data-ab=w-garra]');await esp(1200);t(T('y la checklist la tiene'),await g.isChecked('#s-w-garra'));await g.uncheck('#s-w-garra');await g.click('#vu [data-vu="1"]');await esp(500);t(T('desmarcada en los dos'),!(await g.isChecked('#g-w-garra')));
   await g.evaluate(()=>document.querySelector('#donde').scrollIntoView());await esp(700);
+  await nav('nav a[href="#duo"]');await esp(300);t(T('comparar sin compañero'),(await g.textContent('#comp')).includes('Aparecerá solo')&&!(await g.isVisible('#pg2 a')));await g.click('#vu [data-vu="1"]');await esp(500);
   // quitar el botón
   await g.click(S);await esp();await g.click('#vu [data-vu="0"]');t(T('se quita'),!(await vis()));
   // ocultar lo hecho se recupera
