@@ -6,6 +6,8 @@ import {getDatabase, ref, set, onValue, connectDatabaseEmulator} from 'firebase/
 const cfg = window.GUIAS_FIREBASE, GUIA = document.documentElement.dataset.guia, CLAVE = document.documentElement.dataset.clave, DUENO = CLAVE + '-jugador';
 // La portada no lleva data-guia: lee todas las guías a la vez y avisa a su propio script con window.PORTADA
 const CLAVES = (window.JUEGOS || []).map(j => j.clave), IDS = GUIA ? [GUIA] : (window.JUEGOS || []).map(j => j.id);
+// Guía de uno solo: el otro la lee, pero desde aquí no se escribe nada
+const DUE = (window.JUEGOS || []).find(j => j.id === GUIA)?.de || 'dual', ajena = () => DUE !== 'dual' && !!yo && yo !== DUE;
 const DE = window.GUIAS_JUGADORES || {}, JUG = ['jugador1', 'jugador2'], num = j => 'Jugador ' + j.slice(-1);
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const mem = {lee: k => {try {return localStorage.getItem(k)} catch {return null}}, pon: (k, v) => {try {v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)} catch {}}};
@@ -25,7 +27,7 @@ const avisa = () => {if (!datos) return; if (!GUIA) return window.PORTADA?.({yo,
 const db = {
   collection: c => ({onSnapshot: f => {oyentes.push({c, f}); avisa()}}),
   // La ficha del jugador no se guarda aparte: solo sus casillas
-  doc: r => ({set: v => {const [, j, q, k] = r.split('/'); return q === 'checks' ? set(ref(bd, `guias/${GUIA}/${j}/checks/${k}`), v) : Promise.resolve()}})
+  doc: r => ({set: v => {const [, j, q, k] = r.split('/'); if (ajena()) return Promise.reject(Error('solo lectura')); return q === 'checks' ? set(ref(bd, `guias/${GUIA}/${j}/checks/${k}`), v) : Promise.resolve()}})
 };
 const user = {id: async () => yo, profiles: async l => Object.fromEntries(l.map(j => [j, {name: nombres[j]?.nombre || num(j)}]))};
 window.claude = {use: async n => {if (!cfg || !GUIA) return null; await sesion; return n === 'db' ? db : n === 'user' ? user : null}};
@@ -60,7 +62,7 @@ function pinta() {
 // Traer casillas de la guía anterior: #traer=a,b,c. La lista va detrás de la almohadilla, así que no llega a ningún servidor
 const INICIO = location.hash, traer = () => {const m = INICIO.match(/^#traer=([\w,-]+)$/); return m ? [...new Set(m[1].split(','))].filter(k => window.CASILLAS.has(k)) : []};
 function ofrece() {
-  const d = $('traer'), l = d ? traer() : []; if (hecho || !d || !l.length) return;
+  const d = $('traer'), l = d ? traer() : []; if (hecho || !d || !l.length || ajena()) return;
   const nuevas = yo && datos ? l.filter(k => !datos[yo]?.checks?.[k]?.done) : l;
   const fin = () => {hecho = true; if (location.hash.startsWith('#traer')) history.replaceState(history.state, '', location.pathname + location.search); d.close()};
   d.innerHTML = !yo ? `<h2>Tu progreso está listo para pasar</h2><p>Entra primero con tu jugador y te pregunto si quieres traer las ${l.length} casillas.</p><div class="fila"><button class="bt" autofocus data-t="cierra">Vale</button></div>`
