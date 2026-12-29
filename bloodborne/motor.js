@@ -2,11 +2,11 @@
 const $=i=>document.getElementById(i),KEY='bloodborne-platino',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const leer=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 // ch = casillas marcadas · pend = cambios que aún no han llegado a la nube
-let {ch={},ab=null,oc=false,pend={},ult=null}=leer(),db=null,as=null,us=null,fotos={};
+let {ch={},ab=null,oc=false,pend={},ult=null,hist=[]}=leer(),db=null,as=null,us=null,fotos={};
 // Dos jugadores: yo = mi identificador · otros = {id:{ch,f,n}} · vis = de quién se ve la partida (null = la mía) · mapa = casillas que se leen ahora
 let yo=null,otros={},vis=null,mapa=null,veto=false;const con=(m,f)=>{const a=mapa;mapa=m;try{return f()}finally{mapa=a}},de2=i=>otros[i]?.n||'Tu compañero',cap=()=>vis?otros[vis].f:fotos;
 const abiertos=new Set();
-const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify({ch,ab,oc,pend,ult}))}catch{}};
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify({ch,ab,oc,pend,ult,hist}))}catch{}};
 const tx=s=>s.replace(/\{\{([^|}]+)\|([^}]+)\}\}/g,(_,a,b)=>`<span class="ap" tabindex="0" data-ap="${esc(b)}">${a}</span>`),pl=s=>s.replace(/\{\{([^|}]+)\|[^}]+\}\}/g,'$1').replace(/<[^>]+>/g,'');
 const pasos=ETAPAS.flatMap(e=>e.s.map(s=>({...s,e}))),de=id=>pasos.find(s=>s.id===id),cas=s=>s.c.map(c=>c[0]);
 const du=Object.fromEntries(pasos.flatMap(s=>cas(s).map(i=>[i,s]))),ac=Object.fromEntries(pasos.flatMap(s=>s.c.map(c=>[c[0],c])));
@@ -108,13 +108,20 @@ function jefes(){const n=JT.filter(jok).length,ve={no:j=>!jok(j),si:jok,todo:()=
 function duo(){const L=Object.keys(otros);$('jug').hidden=!L.length;$('jug').innerHTML=`<div class="in">${[null,...L].map(i=>`<button data-j="${i||''}" aria-pressed="${vis===i}">${i?'Partida de '+esc(de2(i)):'Mi partida'}</button>`).join('')}<a class="cmpa" href="#duo" data-nv="1">Comparar</a></div>`;
  $('pg2').innerHTML=(vis?[['Tú',ch]]:L.map(i=>[de2(i),otros[i].ch])).map(([n,m])=>con(m,()=>{const T=cta(pasos),q=TT.filter(k=>ok('t-'+k)).length;return `<a class="in lin" href="#duo" data-nv="1"><b>${esc(n)}: ${T[0]}</b>${barra(T)}<span>${q} de ${TT.length} trofeos</span></a>`})).join('');$('comp').innerHTML=compara();$('mv').hidden=!vis;$('mv').innerHTML=vis?`<div class="in"><span>Miras la partida de <b>${esc(de2(vis))}</b></span><button data-j="">Volver a la mía</button></div>`:'';
  $('ver2').innerHTML=L.length?[[null,'Tú',ch],...L.map(i=>[i,de2(i),otros[i].ch])].map(([i,n,m])=>con(m,()=>{const T=cta(pasos),q=TT.filter(k=>ok('t-'+k)).length;return `<div><h3>${esc(n)}</h3><p>${q?(i?'Va':'Vas')+' por '+PUNTOS[punto()].n:'Aún sin trofeos marcados'}</p><p><b>${q} de ${TT.length} trofeos</b> · ${T[0]} de ${T[1]} casillas</p>${barra(T)}${i&&vis!==i?`<p><button class="bt" data-j="${i}">Ver su partida</button></p>`:''}</div>`})).join(''):''}
-function pinta(){document.body.classList.toggle('mira',!!vis);cab();$('oc').setAttribute('aria-pressed',oc);$('oc').textContent=oc?'Enseñar lo hecho':'Ocultar lo hecho';
+function pinta(){document.body.classList.toggle('mira',!!vis);cab();verHist();$('oc').setAttribute('aria-pressed',oc);$('oc').textContent=oc?'Enseñar lo hecho':'Ocultar lo hecho';
  $('ets').innerHTML=ETAPAS.map((e,i)=>{const o=ab.includes(e.id),c=cta(e.s),v=e.s.filter(s=>!oc||!hecho(s)||s.id===ult);return `<div class="et" id="e-${e.id}"><button class="ban" data-e="${e.id}" id="b-${e.id}" aria-expanded="${o}"><img src="img/${e.img}.webp" alt="" ${i>1?'loading="lazy"':''}><span><strong>${e.n}</strong><em>${e.sub}</em><em class="ct"><b>${lleno(e)?'Etapa completa':`${c[0]} de ${c[1]} casillas`}</b><i class="fl"></i></em></span></button>${o?`<div class="cu"><p class="ent">${tx(e.w)}</p>${v.map(paso).join('')||'<p>Todo lo de esta etapa está hecho.</p>'}</div>`:''}</div>`}).join('')}
 // Guarda en el navegador al momento y manda a la nube lo pendiente, de una en una
 let enviando=false,fallo=false,alta=false;const nube=()=>{$('gd').textContent=veto?'Se guarda solo en este navegador.':fallo?'Marcado aquí, pero sin guardar en la nube. Lo reintento con la siguiente casilla.':!db?'Se guarda en este navegador.':Object.keys(pend).length?'Guardando...':'Guardado. Lo verás igual en el móvil y en el ordenador.'};
 async function envia(){nube();if(!db||!yo||veto||enviando)return;enviando=true;try{if(!alta){await db.doc('jugadores/'+yo).set({at:Date.now()});alta=true}for(let k;(k=Object.keys(pend)[0]);){const v=pend[k];await db.doc('jugadores/'+yo+'/checks/'+k).set({done:v,at:Date.now()});if(pend[k]===v)delete pend[k];guardar();fallo=false}}catch(e){if(e?.code==='invalid_argument')veto=true;else{fallo=true;avisa('No se ha podido guardar en la nube. La casilla se queda marcada aquí y lo reintento.')}}enviando=false;nube()}
-const pon=(id,v)=>{if(vis||!!ch[id]===v)return;if(v)ch[id]=1;else delete ch[id];pend[id]=v};
+let cam=[];const pon=(id,v)=>{if(vis||!!ch[id]===v)return;cam.push([id,!v]);if(v)ch[id]=1;else delete ch[id];pend[id]=v};
 const marca=(id,v)=>{pon(id,v);const t=ac[id]?.[2].t;if(v)(t&&IMP[t]||IMA[id]||[]).forEach(x=>pon(x,true))};
+// Deshacer: cada marca del usuario es una entrada {n: qué tocó, v: marcar o desmarcar, at, l: [[casilla, cómo estaba]], d: ya deshecha}. Se guarda en este navegador, con lo demás
+const anota=(n,v)=>{if(cam.length)hist=[{n,v,at:Date.now(),l:cam},...hist].slice(0,30);cam=[]};
+const hace=t=>{const m=Math.floor((Date.now()-t)/6e4),d=new Date(t);return m<1?'ahora mismo':m<60?`hace ${m} min`:m<720?`hace ${Math.floor(m/60)} h`:d.toLocaleDateString('es',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})};
+const verHist=()=>{const u=hist.find(e=>!e.d);$('deshacer').disabled=!!vis||!hist.length;$('deshacer').setAttribute('aria-label',u?`Deshacer: ${u.v?'marcar':'desmarcar'} ${u.n}`:'Deshacer');
+ $('hist').innerHTML=`<p><b>Últimos cambios</b> en este navegador</p><ol>${hist.slice(0,8).map((e,i)=>`<li class="${e.d?'d':''}"><span><b>${e.v?'Marcado':'Desmarcado'}:</b> ${esc(e.n)}<small>${e.l.length>1?`${e.l.length} casillas en total, `:''}${hace(e.at)}${e.d?', deshecho':''}</small></span><button class="cb" data-de="${i}">${e.d?'Rehacer':'Deshacer'}</button></li>`).join('')}</ol>`};
+const abreHist=v=>{clearTimeout(abreHist.t);if(v)verHist();$('hist').hidden=!v||$('deshacer').disabled;$('deshacer').setAttribute('aria-expanded',!$('hist').hidden)};
+function deshaz(e){if(!e||vis)return;const d=!e.d,y=scrollY;for(const[id,a]of e.l)pon(id,d?a:!a);cam=[];e.d=d;guardar();pinta();scrollTo({top:y,behavior:'instant'});envia();avisa(`${d?'Deshecho':'Rehecho'}: ${e.n}.${e.l.length>1?` ${e.l.length} casillas.`:''}`)}
 // Tras marcar: repinta sin mover lo que está mirando y, si acaba la etapa, lleva a la siguiente
 function tras(s,el,antes,mueve){const h=hecho(s),ya=!antes&&h,y=el.getBoundingClientRect().top,id=el.id;if(ya)ult=s.id;const cierra=mueve&&ya&&lleno(s.e);let otra=null;
  if(cierra){ab=ab.filter(x=>x!==s.e.id);otra=sig();if(otra&&!ab.includes(otra.e.id))ab.push(otra.e.id)}
@@ -144,11 +151,16 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fo],[dat
  else if(b.id==='oc'){oc=!oc;guardar();pinta()}
  else if(d.e){ab=ab.includes(d.e)?ab.filter(x=>x!==d.e):[...ab,d.e];guardar();pinta();$('b-'+d.e).focus({preventScroll:true})}});
 document.addEventListener('change',async ev=>{const t=ev.target,d=t.dataset;
- if(d.s){const s=du[d.s],a=hecho(s);marca(d.s,t.checked);tras(s,t,a,t.id.startsWith('s-'))}
+ if(d.s){const s=du[d.s],a=hecho(s);marca(d.s,t.checked);anota(ac[d.s][2].t?`trofeo «${NT[ac[d.s][2].t]}»`:/^[wh]-/.test(d.s)?nomA(d.s):pl(ac[d.s][1]),t.checked);tras(s,t,a,t.id.startsWith('s-'))}
  else if(d.st){const v=Math.min(99,Math.max(5,Math.round(+t.value)||BASE[d.st]));st[d.st]=v;try{localStorage.setItem(KEY+'-atr',JSON.stringify(st))}catch{}const y=t.getBoundingClientRect().top;equipo();const n=$(t.id);scrollBy({top:n.getBoundingClientRect().top-y,behavior:'instant'})}
- else if(d.c){const s=de(d.c),a=hecho(s);cas(s).forEach(c=>marca(c,t.checked));tras(s,t,a,true)}
+ else if(d.c){const s=de(d.c),a=hecho(s);cas(s).forEach(c=>marca(c,t.checked));anota(`paso «${pl(s.t)}»`,t.checked);tras(s,t,a,true)}
  else if(d.f&&t.files[0]){avisa('Subiendo captura...');try{const a=await as.upload(t.files[0]);await db.doc('jugadores/'+yo+'/fotos/'+d.f).set({asset:a.id,at:Date.now()});fotos[d.f]=a.id;pinta();avisa('Captura guardada')}catch(e){avisa('No se ha podido subir: '+(e?.message||'inténtalo de nuevo'))}}});
 document.addEventListener('toggle',ev=>{const t=ev.target;if(/^av-/.test(t.id))abiertos[t.open?'add':'delete'](t.id)},true);
+// Con ratón, el historial sale al pasar por encima y el botón deshace lo último. Con el dedo no hay «pasar por encima»: el botón abre el historial
+{const D=$('des');let dedo=false;D.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')abreHist(true)});D.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')abreHist.t=setTimeout(abreHist,250,false)});D.addEventListener('pointerdown',e=>{dedo=e.pointerType!=='mouse'});
+ D.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&$('hist').hidden)abreHist(true)});D.addEventListener('focusout',e=>{if(e.relatedTarget&&!D.contains(e.relatedTarget))abreHist(false)});
+ D.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='deshacer'){if(dedo)abreHist($('hist').hidden);else deshaz(hist.find(x=>!x.d))}else{const i=b.dataset.de;deshaz(hist[i]);D.querySelector(`[data-de="${i}"]`)?.focus({preventScroll:true})}dedo=false});
+ document.addEventListener('pointerdown',e=>{if(!D.contains(e.target))abreHist(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hist').hidden){abreHist(false);$('deshacer').focus()}})}
 $('ver').addEventListener('click',ev=>ev.currentTarget.close());
 (async()=>{if(!window.claude?.use)return;[db,as,us]=await Promise.all(['db','assets','user'].map(n=>claude.use(n)));if(!db){as=null;return}
  yo=await us?.id()||null;if(!yo){veto=true;as=null}
