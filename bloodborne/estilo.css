@@ -79,3 +79,6 @@ nav a.sep{margin-left:10px;border-left:2px solid var(--line);padding-left:20px}.
 @media(max-width:1500px) and (min-width:701px){#deshacer span{display:none}}
 @media(max-width:700px){#des{position:static;margin-left:auto}.barra #mi{margin-left:0}#hist{right:max(5vw,16px)}}
 #hist .cb::after{display:none}
+#casa{flex:none;display:grid;place-items:center;width:44px;height:44px;align-self:center;border-radius:6px;color:var(--ink)}#casa:hover{background:var(--pan2);color:var(--ice)}#casa svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:380px){#deshacer span{display:none}}
+@media(min-width:701px) and (max-width:1500px){.barra{gap:7px}#fijo nav a{padding-inline:6px;font-size:17px}#fijo nav a.sep{margin-left:3px;padding-left:9px}#des{padding-inline:0}#vu{gap:0;padding-right:2px}}
+@media(max-width:700px){#des{padding-inline:0}#casa{width:38px}}

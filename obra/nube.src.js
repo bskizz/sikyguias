@@ -4,6 +4,8 @@ import {initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inMe
 import {getDatabase, ref, set, onValue, connectDatabaseEmulator} from 'firebase/database';
 
 const cfg = window.GUIAS_FIREBASE, GUIA = document.documentElement.dataset.guia, CLAVE = document.documentElement.dataset.clave, DUENO = CLAVE + '-jugador';
+// La portada no lleva data-guia: lee todas las guías a la vez y avisa a su propio script con window.PORTADA
+const CLAVES = (window.JUEGOS || []).map(j => j.clave), IDS = GUIA ? [GUIA] : (window.JUEGOS || []).map(j => j.id);
 const DE = window.GUIAS_JUGADORES || {}, JUG = ['jugador1', 'jugador2'], num = j => 'Jugador ' + j.slice(-1);
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const mem = {lee: k => {try {return localStorage.getItem(k)} catch {return null}}, pon: (k, v) => {try {v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)} catch {}}};
@@ -19,14 +21,14 @@ const vista = c => {
   if (!j) return Object.fromEntries(JUG.filter(k => nombres[k] || datos[k]).map(k => [k, {n: nombres[k]?.nombre || ''}]));
   return q === 'checks' ? datos[j]?.checks : {};
 };
-const avisa = () => {if (!datos) return; for (const o of oyentes) {const v = vista(o.c), t = JSON.stringify(v || {}); if (t !== o.t) {o.t = t; o.f(foto(v))}}};
+const avisa = () => {if (!datos) return; if (!GUIA) return window.PORTADA?.({yo, nombres, datos}); for (const o of oyentes) {const v = vista(o.c), t = JSON.stringify(v || {}); if (t !== o.t) {o.t = t; o.f(foto(v))}}};
 const db = {
   collection: c => ({onSnapshot: f => {oyentes.push({c, f}); avisa()}}),
   // La ficha del jugador no se guarda aparte: solo sus casillas
   doc: r => ({set: v => {const [, j, q, k] = r.split('/'); return q === 'checks' ? set(ref(bd, `guias/${GUIA}/${j}/checks/${k}`), v) : Promise.resolve()}})
 };
 const user = {id: async () => yo, profiles: async l => Object.fromEntries(l.map(j => [j, {name: nombres[j]?.nombre || num(j)}]))};
-window.claude = {use: async n => {if (!cfg) return null; await sesion; return n === 'db' ? db : n === 'user' ? user : null}};
+window.claude = {use: async n => {if (!cfg || !GUIA) return null; await sesion; return n === 'db' ? db : n === 'user' ? user : null}};
 
 const motivo = e => ({
   'auth/invalid-credential': 'El correo o la contraseña no son correctos.', 'auth/wrong-password': 'El correo o la contraseña no son correctos.', 'auth/user-not-found': 'El correo o la contraseña no son correctos.', 'auth/invalid-email': 'Ese correo no está bien escrito.',
@@ -58,7 +60,7 @@ function pinta() {
 // Traer casillas de la guía anterior: #traer=a,b,c. La lista va detrás de la almohadilla, así que no llega a ningún servidor
 const INICIO = location.hash, traer = () => {const m = INICIO.match(/^#traer=([\w,-]+)$/); return m ? [...new Set(m[1].split(','))].filter(k => window.CASILLAS.has(k)) : []};
 function ofrece() {
-  const l = traer(), d = $('traer'); if (hecho || !d || !l.length) return;
+  const d = $('traer'), l = d ? traer() : []; if (hecho || !d || !l.length) return;
   const nuevas = yo && datos ? l.filter(k => !datos[yo]?.checks?.[k]?.done) : l;
   const fin = () => {hecho = true; if (location.hash.startsWith('#traer')) history.replaceState(history.state, '', location.pathname + location.search); d.close()};
   d.innerHTML = !yo ? `<h2>Tu progreso está listo para pasar</h2><p>Entra primero con tu jugador y te pregunto si quieres traer las ${l.length} casillas.</p><div class="fila"><button class="bt" autofocus data-t="cierra">Vale</button></div>`
@@ -72,7 +74,8 @@ function ofrece() {
 function escucha() {
   let a = null, b = null; const mal = () => {fallo = 'Has entrado, pero la base de datos no deja leer. Falta publicar las reglas en Firebase.'; pinta()};
   const va = () => {if (!a || !b) return; const antes = !!datos; datos = a; nombres = b; avisa(); if (!antes) {pinta(); listo()} if (!antes || !document.activeElement?.closest?.('#cuenta')) pinta(); if (!antes) nombres[yo]?.nombre ? ofrece() : $('cuenta').scrollIntoView({block: 'center'})};
-  onValue(ref(bd, 'guias/' + GUIA), s => {a = s.val() || {}; va()}, mal);
+  if (GUIA) onValue(ref(bd, 'guias/' + GUIA), s => {a = s.val() || {}; va()}, mal);
+  else {const t = {}; for (const g of IDS) onValue(ref(bd, 'guias/' + g), s => {t[g] = s.val() || {}; if (IDS.every(i => t[i])) {a = {...t}; va()}}, mal)}
   onValue(ref(bd, 'jugadores'), s => {b = s.val() || {}; va()}, mal);
   onValue(ref(bd, '.info/connected'), s => {const v = s.val(); if (v) {conectado = true; pintaSuave()} else if (conectado) setTimeout(() => {if (v === false) {conectado = false; pintaSuave()}}, 3000)});
 }
@@ -87,8 +90,8 @@ if (cfg) {
     if (yo && j !== yo) return location.reload();
     if (j) {
       // Si en este navegador había casillas del otro jugador, no se mezclan con las de este
-      const d = mem.lee(DUENO); if (d && d !== j) {mem.pon(CLAVE, null); mem.pon(DUENO, j); return location.reload()}
-      mem.pon(DUENO, j); yo = j; aviso = ''; escucha();
+      if (GUIA) {const d = mem.lee(DUENO); if (d && d !== j) {mem.pon(CLAVE, null); mem.pon(DUENO, j); return location.reload()}
+      mem.pon(DUENO, j)} yo = j; aviso = ''; escucha();
     }
     pinta(); if (!yo && !visto) {visto = true; ofrece()}
   });
@@ -115,9 +118,9 @@ document.addEventListener('click', async e => {
     if (u) try {await sendPasswordResetEmail(auth, u); t = 'Si ese correo es de uno de los dos jugadores, te llegará un mensaje para poner otra contraseña. Mira también en spam.'} catch (x) {t = motivo(x)}
     f.insertAdjacentHTML('beforeend', `<p class="err" role="alert">${esc(t)}</p>`);
   } else if (q === 'salir') {
-    let p = 0; try {p = Object.keys(JSON.parse(mem.lee(CLAVE))?.pend || {}).length} catch {}
+    let p = 0; for (const k of CLAVES) try {p += Object.keys(JSON.parse(mem.lee(k))?.pend || {}).length} catch {}
     if (p && e.target.dataset.seguro !== '1') {e.target.dataset.seguro = '1'; e.target.textContent = `Hay ${p} sin enviar. ¿Salir igual?`; return}
-    mem.pon(CLAVE, null); await signOut(auth);
+    CLAVES.forEach(k => mem.pon(k, null)); await signOut(auth); if (!GUIA) location.reload();
   } else {editando = q === 'nada' ? '' : q; pinta(); $('cuenta').scrollIntoView({block: 'nearest'}); $('cuenta').querySelector('input:not(.oculto)')?.focus({preventScroll: true})}
 });
 pinta();
