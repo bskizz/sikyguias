@@ -16,15 +16,15 @@ const TROFEOS=[
  {n:'El deber de una hermana',q:'Completa el mito «Guardián del Árbol Espiritual»',s:'d-arbol',a:'arbol',cu:'Después de los créditos'},
  {n:'Al servicio del pueblo de Shimabara',q:'Completa los diez mitos',s:'d-todos',k:num('mi',10,2),a:'farol',cu:'Después de los créditos'},
  {n:'Quien tiene hambre de batalla',q:'Supera la planta 4 del campo de la masacre',s:'m-p4',k:['pl1','pl2','pl3','m-p4-4'],a:'masacre',cu:'Lo más difícil'},
- {n:'Una cosa tras otra',q:'Anula la maldición de un enemigo',s:'i-maldicion',a:'maldicion',cu:'Primer DLC · Viaje del iluminado, en cualquier zona'},
- {n:'La iluminación del Keian',q:'Completa «En el Ojo de la Tormenta» en Viaje del iluminado',s:'i-final',a:'cima',cu:'Primer DLC · Viaje del iluminado, en 1651'}];
+ {n:'Una cosa tras otra',q:'Anula la maldición de un enemigo',s:'i-maldicion',a:'maldicion',cu:'Primer DLC · Viaje de la iluminada, en cualquier zona'},
+ {n:'La iluminación del Keian',q:'Completa «En el Ojo de la Tormenta» en Viaje de la iluminada',s:'i-final',a:'cima',cu:'Primer DLC · Viaje de la iluminada, en 1651'}];
 const AVISOS=[
  {t:'Báñate con Joseph antes de la puerta del castillo',d:'Es lo único de este DLC con un momento justo. Joseph te deja después del combate de la puerta principal de Shimabara. Si se te pasa, tienes otra oportunidad con Jubei en la última misión.',go:'s-bano'},
  {t:'Actualiza a la 3.01.01 antes de empezar',d:'Es del 25 de diciembre. Arregla un mito que podía quedarse sin avanzar, y un trofeo pide los diez.',go:'p-lista'},
  {t:'El kodama de la trinchera es el que más se escapa',d:'Está al fondo de un callejón, justo antes de entrar en el castillo de Hara, y el juego ya lo cuenta como de Hara.',go:'r-llano'},
  {t:'Vencer a Musashi en su mito no te da el maestro',d:'Son dos cosas distintas. Al acabar el mito, reza en un santuario y vuelve para el duelo.',go:'u-musashi'},
  {t:'En el campo de la masacre no te curan los elixires',d:'Se usa otra medicina que encuentras allí mismo. Además, si sales a mitad de una planta, esa planta empieza de cero.',go:'m-prep'},
- {t:'Los dos del primer DLC esperan a que acabes este',d:'Piden el Viaje del iluminado, que se abre al terminar la historia de los dos DLC. No se pueden sacar en tu primera pasada por Shimabara.',go:'i-abrir'},
+ {t:'Los dos del primer DLC esperan a que acabes este',d:'Piden el Viaje de la iluminada, que se abre al terminar la historia de los dos DLC. «La iluminación del Keian» pide además repetir en él toda la historia base.',go:'i-abrir'},
  {t:'Lo demás no se pierde',d:'Puedes volver a todas las zonas después de los créditos. De hecho, el último chijiko y cuatro mitos solo aparecen entonces.',go:'d-prom'}];
 const ETAPAS=[
 {id:'prol',z:'edo',a:'cementerio',n:'Antes de Shimabara',sub:'Media hora en Edo, sin trofeos',w:'El DLC no empieza en Shimabara. Primero hay un prólogo corto en 1651, con dos combates seguidos.',s:[
@@ -116,22 +116,26 @@ const ETAPAS=[
   c:[['d-arbol-1','Habla con quien te espera al sureste del camino del asedio'],['d-arbol-2','Limpia el sótano del templo del pie de la montaña'],['d-arbol-3','Entra en las ruinas, al noroeste de la aldea'],['mi10','Vence al jefe y sigue hasta que acabe el mito'],['d-arbol-5','Ha saltado el trofeo «El deber de una hermana»']]},
  {id:'d-todos',a:'pergamino',t:'Repasa los diez mitos',tr:'Al servicio del pueblo de Shimabara',w:'ya',ro:0,rx:'debería saltar a la vez que el anterior',
   c:[['d-todos-1','Mira en Progreso que los diez salen completados'],['d-todos-2','Ha saltado el trofeo «Al servicio del pueblo de Shimabara»']]}]},
-{id:'mas',z:'masacre',a:'masacre',n:'El campo de la masacre',sub:'El trofeo difícil · plantas 2, 3 y 4',w:'Cuatro plantas con dificultad propia: la 1 es como tu Viaje de la heredera, la 2 como el de la shogun, y <b>la 3 y la 4 como el del iluminado</b>. Por eso va al final. No hace falta pasar de la 4.',s:[
+{id:'mas',z:'masacre',a:'masacre',n:'El campo de la masacre',sub:'El trofeo difícil · plantas 2, 3 y 4',w:'Cuatro plantas con dificultad propia: la 1 es como tu Viaje de la heredera, la 2 como el de la shogun, y <b>la 3 y la 4 como el de la iluminada</b>. Por eso va al final. No hace falta pasar de la 4.',s:[
  {id:'m-prep',a:'yunque',t:'Prepárate antes de la planta 2',w:'ya',ro:2,rx:'ir justo de equipo alarga cada planta',foto:'dlc-mapa',
   c:[['m-prep-1','Sube tu arma ninja y tu armadura al nivel del botín de la bahía'],['m-prep-2','Decide si vas a melé o con magia onmyo'],['m-prep-3','Entra desde el menú de cualquier santuario']]},
  {id:'m-p2',a:'masacre',t:'Planta 2',w:'ya',ro:0,rx:'hay que pasarla para abrir la siguiente',foto:'dlc-hoguera',c:[['m-p2-1','Quita una bandera y vence a su comandante'],['pl2','Vence al jefe de la planta 2']]},
  {id:'m-p3',a:'masacre',t:'Planta 3',w:'ya',ro:0,rx:'aquí sube la dificultad de verdad',foto:'dlc-bandera',c:[['m-p3-1','Al salir de la 2, identifica y ponte el equipo nuevo'],['m-p3-2','Vence al menos a dos comandantes'],['pl3','Vence al jefe de la planta 3']]},
  {id:'m-p4',a:'masacre',t:'Planta 4',tr:'Quien tiene hambre de batalla',w:'ya',ro:0,rx:'es la última que pide el trofeo',c:[['m-p4-1','Cambia el equipo por lo mejor de la planta 3'],['m-p4-2','Mira en el mapa qué efecto da cada comandante y elige'],['m-p4-3','Llena la medicina antes del jefe'],['m-p4-4','Vence al jefe de la planta 4'],['m-p4-5','Ha saltado el trofeo «Quien tiene hambre de batalla»']]}]},
-{id:'ilum',z:'loto',a:'cima',n:'Viaje del iluminado',sub:'Los dos trofeos que te quedan del primer DLC',w:'Es la tercera dificultad y <b>se abre al terminar la historia de los dos DLC</b>, así que cuando llegues a esta etapa ya la tendrás. «Una cosa tras otra» puede salir en cualquier zona de este Viaje, también en Shimabara. «La iluminación del Keian» solo sale en 1651, la época del primer DLC. Aquí no hacen falta mitos, coleccionables ni acompañantes.',s:[
+{id:'ilum',z:'loto',a:'cima',n:'Viaje de la iluminada',sub:'Los dos trofeos que te quedan del primer DLC',w:'Se abre al terminar la historia de los dos DLC. <b>«Una cosa tras otra» la puedes sacar en cuanto entres</b>, con los primeros enemigos. «La iluminación del Keian» es mucho más larga: 1651 no aparece en este Viaje <b>hasta que completes en él la historia del juego base entera</b>. Son 30 misiones principales. No hacen falta mitos, coleccionables ni acompañantes.',s:[
  {id:'i-abrir',a:'mapa',t:'Comprueba que se ha abierto',w:'ya',ro:0,rx:'puedes hacerlo antes de las plantas 3 y 4, que tienen esta misma dificultad',
-  c:[['i-abrir-1','Termina la historia de los dos DLC'],['i-abrir-2','En el mapa, pulsa L2 y comprueba que sale Viaje del iluminado']]},
- {id:'i-maldicion',a:'maldicion',t:'Quítale la maldición a un enemigo',tr:'Una cosa tras otra',w:'ya',ro:0,rx:'te saldrá de camino en las misiones del paso siguiente',
-  c:[['i-maldicion-1','Con el Viaje del iluminado puesto, busca un enemigo débil con resplandor azulado'],['i-maldicion-2','Agótale el ki y hazle un agarre'],['i-maldicion-3','Ha saltado el trofeo «Una cosa tras otra»']]},
+  c:[['i-abrir-1','Termina la historia de los dos DLC'],['i-abrir-2','En el mapa, pulsa L2 y comprueba que sale Viaje de la iluminada']]},
+ {id:'i-maldicion',a:'maldicion',t:'Quítale la maldición a un enemigo',tr:'Una cosa tras otra',w:'ya',ro:0,rx:'puedes sacarlo ya, en 1572, antes de seguir con la historia',
+  c:[['i-maldicion-1','Con el Viaje de la iluminada puesto, busca un enemigo débil con resplandor azulado'],['i-maldicion-2','Agótale el ki y hazle un agarre'],['i-maldicion-3','Ha saltado el trofeo «Una cosa tras otra»']]},
+ {id:'i-historia',a:'mapa',t:'Completa la historia base en este Viaje',w:'ya',ro:0,rx:'es la única forma de que aparezca 1651',
+  x:'<b>Es otra vuelta al juego.</b> Una guía calcula de 40 a 50 horas para una vuelta normal. Yendo solo a las misiones principales y con tu equipo debería ser menos, pero no he encontrado una cifra fiable.',
+  c:[['ih-1572','Acaba 1572, Estados en Guerra'],['ih-1190','Acaba 1190, la época Heian'],['ih-247','Acaba 247, la Antigüedad'],['ih-1622','Completa «Hacia el comienzo» en 1622'],['ih-1864','Acaba 1864, el Bakumatsu'],['ih-fin','Completa «Madera de shogun» y llega a los créditos']],
+  alto:'<b>Mira siempre que arriba ponga Viaje de la iluminada.</b> Lo que completes en el de la heredera o en el de la shogun no cuenta para este.'},
  {id:'i-entrar',a:'mapa',t:'Repite las tres misiones de 1651',w:'ya',ro:0,rx:'son el camino hasta la última',foto:'keian-inicio',
-  c:[['i-entrar-1','Entra en 1651 con el Viaje del iluminado'],['i-entrar-2','Completa {{Crucible Once Again|De nuevo el Purgatorio}}'],['i-entrar-3','Completa {{Menace Lurking within Chokodo|La amenaza que acecha en Chokodo}}'],['i-entrar-4','Completa {{Carnage of Hell Wind|La masacre del viento infernal}}']]},
+  c:[['i-entrar-1','Entra en 1651 con el Viaje de la iluminada'],['i-entrar-2','Completa {{Crucible Once Again|De nuevo el Purgatorio}}'],['i-entrar-3','Completa {{Menace Lurking within Chokodo|La amenaza que acecha en Chokodo}}'],['i-entrar-4','Completa {{Carnage of Hell Wind|La masacre del viento infernal}}']]},
  {id:'i-final',a:'cima',t:'Completa «En el Ojo de la Tormenta»',tr:'La iluminación del Keian',w:'ya',ro:0,rx:'es el último trofeo de tu 100 %',foto:'keian-cima',
-  c:[['i-final-1','En el mapa, comprueba que el Viaje activo es el del iluminado'],['i-final-2','Vence a Shosetsu en «En el Ojo de la Tormenta»'],['i-final-3','Ha saltado el trofeo «La iluminación del Keian»']],
-  alto:'<b>Antes de subir, mira en el mapa que el Viaje activo es el del iluminado.</b> Vencer a Shosetsu en otro Viaje no cuenta.'}]}];
+  c:[['i-final-1','En el mapa, comprueba que el Viaje activo es el de la iluminada'],['i-final-2','Vence a Shosetsu en «En el Ojo de la Tormenta»'],['i-final-3','Ha saltado el trofeo «La iluminación del Keian»']],
+  alto:'<b>Antes de subir, mira en el mapa que el Viaje activo es el de la iluminada.</b> Vencer a Shosetsu en otro Viaje no cuenta.'}]}];
 const COLEC=[['Kodama','k',20,2,'Pequeños y verdes. Acércate para guiarlos.','kodama-pozo'],['Chijiko','ch',8,1,'Flotan colgados de un farol y hacen un ruido raro. Dispárales y luego acarícialos.','chijiko-cielo'],['Sunekosuri','su',3,1,'Los gatos redondos. Acarícialo, síguelo y acarícialo otra vez donde pare.','suneko-camino'],['Mitos','mi',10,2,'Solo los mitos. Las tres misiones sueltas del pergamino de combate no cuentan.',''],['Maestros','ma',4,1,'Duelos sin ayuda. Casi todos aparecen tras un mito.','maestro-duelo']];
 const ZONAS=[['Campamento Tokugawa',2,1,0],['Okitanawate',2,0,0],['Ciudad de Shimabara',3,2,1],['Hinoe',4,2,1],['Monte Unzen',3,0,0],['Llanura de Shijikibara',0,1,0],['Castillo de Hara',6,2,1],['Bahía de Shimabara',0,0,0]];
 const BUILDS=[
@@ -153,7 +157,12 @@ const FUENTES=[
  ['Twisted Voxel','https://twistedvoxel.com/nioh-3-update-3-01-01-patch-notes/','notas de la 3.01.01'],
  ['Gematsu (inglés)','https://www.gematsu.com/2026/11/nioh-3-dlc-bloody-insurrection-launches-december-17-complete-edition-launches-january-28-2027-alongside-xbox-series-version','capturas oficiales del DLC'],
  ['Fextralife (inglés)','https://nioh3.wiki.fextralife.com/Yasakani+Magatama','imágenes y datos del equipo de las builds'],
- ['Famizo: primer DLC (japonés)','https://trozo.hateblo.jp/entry/Nioh3/DLC01','los dos trofeos del Viaje del iluminado'],
+ ['Soporte de Koei Tecmo (japonés)','https://support.gamecity.ne.jp/hc/ja/articles/61268749400089--%E4%BB%81%E7%8E%8B%EF%BC%93-DLC%E3%81%AE%E3%82%B7%E3%83%8A%E3%83%AA%E3%82%AA%E3%81%8C%E3%83%97%E3%83%AC%E3%82%A4%E3%81%A7%E3%81%8D%E3%81%AA%E3%81%84','oficial: el primer DLC solo aparece en los Viajes con la historia base completada'],
+ ['Fextralife: misiones principales (inglés)','https://nioh3.wiki.fextralife.com/Main_Missions','las 30 misiones que hay que repetir'],
+ ['EliteGuías','https://www.eliteguias.com/guias/n/no3/ni-oh-3-p4.php','nombres en español de esas misiones'],
+ ['GameWith: multijugador (japonés)','https://gamewith.jp/nioh3/540780','de visitante solo entras en misiones que ya has completado'],
+ ['Games.gg','https://games.gg/nioh-3/guides/how-long-to-beat-nioh-3/','horas de una segunda vuelta'],
+ ['Famizo: primer DLC (japonés)','https://trozo.hateblo.jp/entry/Nioh3/DLC01','los dos trofeos del Viaje de la iluminada'],
  ['Notas de la 3.00.01 (inglés)','https://noisypixel.net/nioh-3-update-3-00-01-bloody-insurrection-dlc-patch-notes/','cómo se abre ese Viaje y cómo se quita la maldición'],
  ['MapMaster','https://mapmaster.io/games/nioh-3','fotos de kodama, chijiko, sunekosuri, termas y duelos, y mapa de 1651']];
 // Fotos reales de Nioh 3, de otras zonas: enseñan qué buscar, no el sitio exacto.

@@ -5,4 +5,4 @@ git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "$1
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01JLmuaMizvaaNiypTcEsFRi"; git push -q -u origin main; git log --oneline -1
-cp -r /home/user/guias/sitio /mnt/project-files/guias-web/; cp /home/user/guias/obra/*.{js,sh,py,mjs} /mnt/project-files/guias-web/
+cp -r /home/user/guias/sitio /home/user/guias/obra/dd2-catalogo /mnt/project-files/guias-web/; cp /home/user/guias/obra/*.{js,sh,py,mjs} /mnt/project-files/guias-web/
