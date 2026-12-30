@@ -19,10 +19,9 @@ const CASOS=[
 const AVISOS=[
  {t:'No entres en el Mundo sin amarras sin haber pisado Norgan',d:'Desde ese mundo el DLC no se puede empezar, y Brant tampoco te abre las lizas. Si ya habías hecho las dos cosas, sí puedes volver a Norgan. Si no, toca Nueva Partida+.',go:'v-norgan',r:1},
  {t:'Un trofeo te pide acabar otra vez la historia base',d:'«Dogma desafiado» solo se saca en el Mundo sin amarras, y hay que volver a llegar por el final verdadero. PowerPyx calcula menos de 10 horas para la historia cuando ya la conoces. Los seis trofeos juntos, 30 horas o más según una guía japonesa.',go:'r-azote'},
- {t:'¿Mar seco y luz roja? No reinicies todavía',d:'<b>Si ya has empezado Nueva Partida+, esto no va contigo: sigue por Brant.</b> Es para quien tenga la partida parada en el Mundo sin amarras: prueba primero la puerta de la primera liza del mar. Lo más probable es que no se abra, pero son cinco minutos y, si se abre, te ahorras la historia base. Al empezar Nueva Partida+ la pierdes.',go:'p-mira'},
  {t:'Dentro de la última liza no uses nada que recupere el medidor de pérdida',d:'Es la parte gris de tu barra de vida. Curarte la vida normal sí se puede. Son diez combates seguidos, sin salir.',go:'m-final'},
  {t:'En el castillo, no dañes el cuerpo',d:'La otra opción acaba en fin de partida. No pierdes el trofeo: recarga y repite. Guarda antes y ya está.',go:'n-cuerpo'},
- {t:'No pongas el modo Informal',d:'El propio juego avisa de que en Informal hay un logro que no se puede sacar, sin decir cuál, y de que no se cambia hasta llegar al final. En Normal salen todos.',go:'p-mira'},
+ {t:'No pongas el modo Informal',d:'El propio juego avisa de que en Informal hay un logro que no se puede sacar, sin decir cuál, y de que no se cambia hasta llegar al final. En Normal salen todos.'},
  {t:'Lo demás no se pierde',d:'Ninguna fuente encuentra otro trofeo del DLC perdible. Las secundarias, los obeliscos y las nueve primeras lizas no dan trofeo.',go:'n-extra'}];
 const ETAPAS=[
 {id:'antes',z:'taberna',a:'posada',n:'Antes de salir',sub:'Elige tu caso y la guía se ordena sola',
@@ -53,7 +52,7 @@ const ETAPAS=[
 {id:'viaje',z:'taberna',a:'posada',n:'De la taberna a la nieve',sub:'Un trofeo · empieza aquí el DLC',
  w:'El DLC no sale en el menú. Se abre hablando con un viejo conocido, de noche, en la taberna de la capital.',s:[
  {id:'v-brant',a:'posada',t:'Habla con Brant de noche',w:'ya',ro:0,rx:'es la única forma de empezar',m:[12405,'El Pequeño Lucero'],
-  c:[['v-brant-1','Duerme hasta la noche en la posada de Shakir'],['v-brant-2','Elige «Sobre el nuevo Arisen...»'],['v-brant-3','Pregunta también por las ruinas']]},
+  c:[['v-brant-1','Duerme hasta la noche en la posada de Shakir'],['v-brant-2','Elige «Sobre el nuevo Arisen...»'],['v-brant-3','En la misma charla, pregúntale también por las ruinas']]},
  {id:'v-ritos',a:'cueva',t:'Consigue la Brújula de lizas',w:'ya',ro:2,rx:'en el Mundo sin amarras Brant ya no da este encargo',m:[14309,'Cueva Hordaoscura'],
   x:'Es la primera liza y marca las demás en tu mapa. No da trofeo, pero <b>una guía japonesa dice que sin abrir las lizas en el mundo normal no se puede entrar luego en las del mar</b>. No lo he podido confirmar con otra, y está a un paso de la capital: mejor hecha.',
   c:[['v-ritos-1','Entra en la cueva Hordaoscura y rompe la pared falsa'],['v-ritos-2','Vence a las oleadas y abre el cofre']]},
@@ -104,4 +103,5 @@ const ETAPAS=[
  {id:'r-legado',a:'corazon',t:'Legado: el final verdadero',w:'ya',ro:3,rx:'es la única puerta al Mundo sin amarras',m:[17841,'Moonglint Tower, último punto antes del final'],
   c:[['r-legado-1','Confirma que ya has estado en Norgan y que Brant te abrió las lizas'],['r-legado-2','Cierra lo que quieras hacer en el mundo normal'],['r-legado-3','A lomos del dragón, ve hasta su corazón'],['r-legado-4','Usa el Azote de Dioses potenciada desde el inventario']],
   alto:'<b>Aquí no hay vuelta atrás.</b> Si no has pisado Norgan, para y ve antes: después no podrás empezar el DLC en esta partida. Lo mismo con las lizas: Brant ya no las da allí.'}]}];
-const ORDEN={normal:['antes','viaje','norgan','castillo','cumbre','legado','mar'],ng:['antes','nueva','viaje','norgan','castillo','cumbre','legado','mar'],rojo:['antes','mar','nueva','viaje','norgan','castillo','cumbre']};
+// normal = Nueva Partida+ ya empezada o primera vuelta. No lleva «antes»: el selector de caso va plegado al pie (propio.js, pie)
+const ORDEN={normal:['viaje','norgan','castillo','cumbre','legado','mar'],ng:['antes','nueva','viaje','norgan','castillo','cumbre','legado','mar'],rojo:['antes','mar','nueva','viaje','norgan','castillo','cumbre']};

@@ -73,6 +73,7 @@ const saca=id=>{if(mira()||!tengo(id))return;A.pon('mb-'+id,false);if(vista.mia=
 const todo=()=>{pMia();pBuilds()};
 const refresca=z=>{if(z==='mia'||z==='cat')pMia();else{const b=BUILDS.find(b=>'b-'+b.id===z);$(z).outerHTML=build(b)}};
 return {fin:'Dark Arisen, completado',tx,url,foto:s=>ftd(s.id),etapas:c=>ORDEN[casoDe(c)].map(i=>ETAPAS.find(e=>e.id===i)),
+ pie:c=>casoDe(c)==='normal'?`<details class="otro"><summary>¿Tu partida no está así?</summary><p>Este orden es para una Nueva Partida+ ya empezada o para la primera vuelta. Si la tuya está de otra forma, elígelo y la checklist se recoloca. Lo que hayas marcado no se borra.</p>${PROPIO.casos(c)}</details>`:'',
  casos:c=>{const caso=casoDe(c);return `<div class="casos"><div role="group" aria-label="Cómo está tu partida">${CASOS.map(r=>`<button class="bt" data-r="${r.id}" id="r-${r.id}" aria-pressed="${caso===r.id}">${r.b}</button>`).join('')}</div>${CASOS.filter(r=>r.id===caso).map(r=>`<div id="rx"><b>${r.h}</b><p>${r.p}</p></div>`).join('')}</div>`},
  llega:()=>{pMia();pBuilds()},
  inicia:a=>{A=a;

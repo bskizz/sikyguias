@@ -65,3 +65,5 @@ button.hue{background:none;font:inherit;cursor:pointer}button.hue:hover{border-c
 .tg.t img{width:26px;height:26px;border-radius:4px;vertical-align:middle;margin:0 7px 0 -4px}
 .co>.cf{display:block;margin:0;padding:12px 0}.cf img{width:100%;max-width:520px;border-radius:10px}.cf figcaption{font-size:15px;color:var(--mut);margin-top:6px}.cf .fo{max-width:520px}
 #ver{max-width:min(1000px,94vw)}
+
+.otro{margin:26px 0 0}.otro>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:.5em;color:var(--mut);text-decoration:underline;text-underline-offset:3px}.otro>p{max-width:70ch}.otro .casos{padding-right:0}
