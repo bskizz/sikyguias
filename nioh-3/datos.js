@@ -3,21 +3,22 @@
 // w = cuándo: ya (hazlo aquí) · libre (puede esperar) · op (opcional). ro = rodeo si lo dejas, 0 a 3, y rx = en palabras.
 // tr = trofeo del paso; su última acción es siempre «Ha saltado». {{texto|nota}} = nombre sin confirmar en español.
 const num=(p,n,c=1)=>Array.from({length:n},(_,i)=>p+String(i+1).padStart(c,'0'));
+// Lo que demuestra cada trofeo, además de su propio paso y de «k»: d = pasos o casillas · tras = trofeos que tienen que haber salido antes, con todo lo suyo · no = casillas de su paso que no llega a demostrar
 const TROFEOS=[
- {n:'Luz de esperanza',q:'Derrota a Shiro Amakusa',s:'c-shiro',a:'estandarte',cu:'Primera misión'},
- {n:'Samurái de ojos azules',q:'Derrota al samurái de ojos azules y hazle entrar en razón',s:'o-barco',a:'barco',cu:'Historia'},
- {n:'Entusiasta de las fuentes termales',q:'Báñate en unas termas acompañado de un personaje del DLC',s:'s-bano',a:'termas',cu:'Tiene su momento: mientras Joseph va contigo'},
- {n:'Quien incita a la masacre',q:'Entra en el campo de la masacre',s:'h-portal',a:'portal',cu:'De paso, en Hinoe'},
- {n:'Desesperación y determinación',q:'Derrota a Yamahime y establece un vínculo con Shiro Amakusa',s:'u-jefa',a:'raices',cu:'Historia'},
- {n:'Un mal antiguo permanece',q:'Derrota a Tsuchigumo',s:'r-torre',a:'arana',cu:'Historia'},
- {n:'El nuevo Guerrero del Oeste',q:'Derrota a los cuatro maestros',s:'r-maestro',k:num('ma',4),a:'duelo',cu:'De paso, según se abren'},
- {n:'El final de la ambición',q:'Destruye la purgalita del espíritu guardián de Rodrigo',s:'b-final',a:'lava',cu:'Final de la historia'},
- {n:'Amigo de los nigitama de Shimabara',q:'Guía a los 20 kodama y acaricia a los 8 chijiko y los 3 sunekosuri',s:'d-flores',k:[...num('k',20,2),...num('ch',8),...num('su',3)],a:'aldea',cu:'Se cierra después de los créditos'},
- {n:'El deber de una hermana',q:'Completa el mito «Guardián del Árbol Espiritual»',s:'d-arbol',a:'arbol',cu:'Después de los créditos'},
- {n:'Al servicio del pueblo de Shimabara',q:'Completa los diez mitos',s:'d-todos',k:num('mi',10,2),a:'farol',cu:'Después de los créditos'},
- {n:'Quien tiene hambre de batalla',q:'Supera el estrato 4 del campo de la masacre',s:'m-p4',k:['pl1','pl2','pl3','m-p4-4'],a:'masacre',cu:'Lo más difícil · antes, la historia base en Viaje de la iluminada'},
- {n:'Una cosa tras otra',q:'Anula la maldición de un enemigo',s:'i-maldicion',a:'maldicion',cu:'Primer DLC · Viaje de la iluminada, en cualquier zona'},
- {n:'La iluminación del Keian',q:'Completa «En el Ojo de la Tormenta» en Viaje de la iluminada',s:'i-final',a:'cima',cu:'Lo más largo · antes, 30 misiones de la historia base en Viaje de la iluminada'}];
+ {n:'Luz de esperanza',q:'Derrota a Shiro Amakusa',s:'c-shiro',d:['p-lista','p-cem'],a:'estandarte',cu:'Primera misión'},
+ {n:'Samurái de ojos azules',q:'Derrota al samurái de ojos azules y hazle entrar en razón',s:'o-barco',tras:['c-shiro'],a:'barco',cu:'Historia'},
+ {n:'Entusiasta de las fuentes termales',q:'Báñate en unas termas acompañado de un personaje del DLC',s:'s-bano',d:['b-bano'],tras:['o-barco'],a:'termas',cu:'Tiene su momento: mientras Joseph va contigo'},
+ {n:'Quien incita a la masacre',q:'Entra en el campo de la masacre',s:'h-portal',d:['s-puerta-2','s-puerta-3','h-cueva-1','h-cueva-2'],tras:['o-barco'],a:'portal',cu:'De paso, en Hinoe'},
+ {n:'Desesperación y determinación',q:'Derrota a Yamahime y establece un vínculo con Shiro Amakusa',s:'u-jefa',d:['s-puerta-2','s-puerta-3','h-cueva-1','h-cueva-2'],tras:['o-barco'],a:'raices',cu:'Historia'},
+ {n:'Un mal antiguo permanece',q:'Derrota a Tsuchigumo',s:'r-torre',no:['k18'],tras:['u-jefa'],a:'arana',cu:'Historia'},
+ {n:'El nuevo Guerrero del Oeste',q:'Derrota a los cuatro maestros',s:'r-maestro',k:num('ma',4),d:['s-campana','u-musashi','o-casa-2','o-tumbas-2','o-brazo','h-carcel-1','r-patio-1','r-huesos'],tras:['u-jefa'],a:'duelo',cu:'De paso, según se abren'},
+ {n:'El final de la ambición',q:'Destruye la purgalita del espíritu guardián de Rodrigo',s:'b-final',d:['b-torre'],tras:['r-torre'],a:'lava',cu:'Final de la historia'},
+ {n:'Amigo de los nigitama de Shimabara',q:'Guía a los 20 kodama y acaricia a los 8 chijiko y los 3 sunekosuri',s:'d-flores',k:[...num('k',20,2),...num('ch',8),...num('su',3)],no:['mi08'],tras:['b-final'],a:'aldea',cu:'Se cierra después de los créditos'},
+ {n:'El deber de una hermana',q:'Completa el mito «Guardián del Árbol Espiritual»',s:'d-arbol',d:['d-luz','r-aldea-5'],tras:['b-final'],a:'arbol',cu:'Después de los créditos'},
+ {n:'Al servicio del pueblo de Shimabara',q:'Completa los diez mitos',s:'d-todos',k:num('mi',10,2),d:['s-campana-1','s-campana-2','o-casa-2','o-tumbas-2','o-brazo','h-carcel-1','r-patio-1','r-huesos-1','r-huesos-2','h-planta1','u-musashi-1','u-musashi-2','u-musashi-3','u-musashi-5','u-dojo','r-nobu','d-prom','d-flores-1','d-flores-3'],tras:['h-portal','d-arbol'],a:'farol',cu:'Después de los créditos'},
+ {n:'Quien tiene hambre de batalla',q:'Supera el estrato 4 del campo de la masacre',s:'m-p4',k:['pl1','pl2','pl3','m-p4-4'],d:['m-prep','m-p2','m-p3','h-planta1','i-abrir','i-historia'],tras:['h-portal','b-final'],a:'masacre',cu:'Lo más difícil · antes, la historia base en Viaje de la iluminada'},
+ {n:'Una cosa tras otra',q:'Anula la maldición de un enemigo',s:'i-maldicion',d:['i-abrir'],tras:['b-final'],a:'maldicion',cu:'Primer DLC · Viaje de la iluminada, en cualquier zona'},
+ {n:'La iluminación del Keian',q:'Completa «En el Ojo de la Tormenta» en Viaje de la iluminada',s:'i-final',d:['i-abrir','i-historia','i-entrar'],tras:['b-final'],a:'cima',cu:'Lo más largo · antes, 30 misiones de la historia base en Viaje de la iluminada'}];
 const AVISOS=[
  {t:'Dos trofeos piden otra vuelta al juego',d:'«La iluminación del Keian» y «Quien tiene hambre de batalla» no se abren hasta repetir la historia base entera en Viaje de la iluminada. Son 30 misiones principales, lo más largo que te queda. Lo confirman el soporte oficial de Koei Tecmo y el propio juego. Para una vuelta normal, una guía calcula de 40 a 50 horas.',go:'i-historia'},
  {t:'El estrato 4 está cerrado hasta el final de ese Viaje',d:'Aunque conquistes el 3, el juego no te deja pasar. Lo dice él mismo: «Desbloquea este estrato completando «Un final siniestro» en Viaje de la iluminada». Es la última misión de la historia base.',go:'m-p4'},
