@@ -1,6 +1,6 @@
 // Lo particular de esta guía: fotos, builds y recuento por zonas
 ETAPAS.forEach(e=>e.img='e-'+e.id);
-{const U={'m-p4':'plantas','d-todos':'mitos','r-maestro':'maestros','d-flores':'nigitama'};TROFEOS.forEach(t=>t.u=U[t.s])}
+{const U={'m-p4':'estratos','d-todos':'mitos','r-maestro':'maestros','d-flores':'nigitama'};TROFEOS.forEach(t=>t.u=U[t.s])}
 COLEC.forEach((c,i)=>c[6]=['Kodama','Chijiko','Sunekosuri','Mito','Maestro'][i]);
 const PROPIO={fin:'Nioh 3, al 100 %',foto:s=>s.foto?[s.foto+'.webp',FOTO[s.foto]]:null,
  inicia:({$,tx})=>{
